@@ -1028,3 +1028,15 @@
   .text-\[11px\] { font-size: 12px; }
   .text-xs { font-size: 0.8125rem; } /* 12px -> 13px */
 }
+
+/* Keep each target aligned with its progress while evidence is a shared source list. */
+.ndc-summary-grid { display: flex; flex-direction: column; gap: 20px; }
+.ndc-summary-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.ndc-summary-evidence { order: 1; }
+@media (min-width: 768px) {
+  .ndc-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .ndc-summary-row { display: contents; }
+  .ndc-summary-target { grid-column: 1; grid-row: var(--target-row); }
+  .ndc-summary-progress { grid-column: 3; grid-row: var(--target-row); }
+  .ndc-summary-evidence { order: 0; grid-column: 2; grid-row: 1 / span var(--target-count); }
+}

@@ -18,7 +18,7 @@ import type { EmissionsDataContextValue } from "@/context/EmissionsDataContext";
 export type NdcExportContext = Pick<
   EmissionsDataContextValue,
   "dashboard" | "geography" | "districtName" | "getProgressForTarget" | "getObservedMode"
->;
+> & Partial<Pick<EmissionsDataContextValue, "indicatorTargets">>;
 
 const STATUS_LABEL: Record<string, string> = {
   "on-track": "On Track",
@@ -128,7 +128,9 @@ function buildTargetRows(ctx: NdcExportContext): TargetRow[] {
       latestObserved: null,
       progressPct: percent,
       status: STATUS_LABEL[status] ?? status,
-      dataSource: formatDataSource(observedMode),
+      dataSource: ctx.indicatorTargets?.[t.id]?.meta.isDemo
+        ? "Demo national report (illustrative)"
+        : ctx.indicatorTargets?.[t.id]?.meta.dataProviders.join("; ") || formatDataSource(observedMode),
     };
   });
 }

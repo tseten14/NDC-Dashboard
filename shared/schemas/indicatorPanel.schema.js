@@ -21,6 +21,9 @@ export const indicatorPanelMetaSchema = z.object({
   isValidated: z.boolean(),
   lastUpdated: z.string(),
   note: z.string().optional(),
+  sourceUrl: z.string().url().optional(),
+  variableId: z.string().optional(),
+  isDemo: z.boolean().optional(),
 });
 
 export const indicatorPanelEntrySchema = z.object({

@@ -27,8 +27,8 @@ test.describe("NDC Data Explorer smoke", () => {
     await page.goto("/dashboard");
     await waitForApi(page);
 
-    await expect(page.getByText(/AFOLU/i).first()).toBeVisible();
-    await expect(page.getByText(/NDC TARGETS/i).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Select target t1:/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Targets", exact: true })).toBeVisible();
 
     // This fixture API has no dashboard payload. The page must say so clearly
     // rather than leave an unexplained empty figure.
@@ -40,12 +40,12 @@ test.describe("NDC Data Explorer smoke", () => {
     await page.goto("/dashboard");
     await waitForApi(page);
 
-    // Clicking a target is what loads the chart and the progress ring — the two
-    // panes stay empty until a target is chosen.
-    await page.getByText(/Reduce AFOLU sector GHG emissions/i).first().click();
+    // Detailed charts stay behind a target card so the board remains simple.
+    await page.getByRole("button", { name: /^Select target t1:/ }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
 
-    await expect(page.getByText(/OBSERVED DATA/i).first()).toBeVisible();
-    await expect(page.getByText(/PROGRESS/i).first()).toBeVisible();
+    await expect(page.getByText("Emissions over time", { exact: true })).toBeVisible();
+    await expect(page.getByRole("dialog").getByRole("progressbar")).toHaveCount(0);
     await expect(page.getByText(/Climate TRACE/i).first()).toBeVisible();
   });
 

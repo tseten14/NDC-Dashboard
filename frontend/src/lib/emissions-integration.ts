@@ -322,6 +322,9 @@ export interface IndicatorPanelMeta {
   isValidated: boolean;
   lastUpdated: string;
   note?: string;
+  sourceUrl?: string;
+  variableId?: string;
+  isDemo?: boolean;
 }
 
 export interface IndicatorPanelEntry {
@@ -330,6 +333,7 @@ export interface IndicatorPanelEntry {
 }
 
 function mapSourceType(st: string): import("@/data/uganda-ndc-data").DataSourceType {
+  if (st === "synthetic") return "synthetic";
   if (st === "observed-eo") return "observed-eo";
   if (st === "observed-emissions-tracing") return "observed-emissions-tracing";
   if (st === "validated") return "validated";

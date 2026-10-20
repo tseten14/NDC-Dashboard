@@ -14,6 +14,8 @@ import {
   CATALOG_MITIGATION,
 } from "../../config/ndcCockpitCatalog.js";
 import { reviewDashboardQaqc } from "../../shared/qaqcReview.js";
+import { unDataCommons } from "./unDataCommons.js";
+import { withDemoNationalReports } from "../../config/dashboardDemoReports.js";
 
 function num(v) {
   if (v == null) return null;
@@ -58,6 +60,29 @@ export async function getIndicatorPanel(since = 2015, to = 2024) {
     };
   }
   return out;
+}
+
+/** Use assessed live UN series where definitions match; retain other reported indicators. */
+export async function getConnectedIndicatorPanel(since, to) {
+  const [reported, connection] = await Promise.all([getIndicatorPanel(since, to), unDataCommons.getIndicators()]);
+  const targets = withDemoNationalReports(reported, since, to);
+  for (const series of connection.series) {
+    const current = targets[series.targetId];
+    const timeseries = series.timeseries.filter((point) => point.year >= since && point.year <= to);
+    if (!current || !timeseries.length) continue;
+    const reviewed = reviewDashboardQaqc(timeseries, current.meta.unit);
+    targets[series.targetId] = {
+      meta: {
+        ...current.meta,
+        dataProviders: ["UN SDG Global Database via UNData Commons"],
+        sourceType: "reported", sourceUrl: series.sourceUrl, variableId: series.variableId,
+        qaqcStatus: reviewed.qaqcStatus, isValidated: false,
+        lastUpdated: connection.checkedAt,
+        note: `Live UNData Commons observations. Source: ${series.source}. ${series.sourceUrl}. Target and baseline remain Uganda's NDC commitments.`,
+      }, timeseries,
+    };
+  }
+  return { targets, connection };
 }
 
 export async function getCatalogActivities(targetId = null) {
