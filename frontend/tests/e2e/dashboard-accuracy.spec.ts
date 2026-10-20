@@ -67,15 +67,23 @@ test("simple progress bars match live Climate TRACE including genuine zeroes", a
   await expect(page.locator("[data-target-row=t1]")).toContainText("Demo");
   await expect(page.locator('[data-target-row] [role="progressbar"][data-progress-available="true"]')).toHaveCount(11);
   await expect(page.getByRole("button", { name: "View source: UN statistics" })).toContainText("Connected");
-  await expect(page.getByRole("button", { name: "View source: Emissions estimates" }).locator(".recharts-area")).toBeVisible();
+  await expect(page.getByRole("button", { name: "View source: Emissions estimates" }).locator(".recharts-bar-rectangle").first()).toBeVisible();
   await page.getByRole("button", { name: "View source: UN statistics" }).click();
   await expect(page.getByRole("dialog", { name: "UN statistics" }).getByRole("img", { name: "Forest cover graph" })).toBeVisible();
   await expect(page.getByRole("dialog").getByRole("img", { name: "Electricity access graph" })).toBeVisible();
+  for (const graph of await page.getByRole("dialog").getByRole("img", { name: /graph$/ }).all()) {
+    await expect(graph.locator(".recharts-bar-rectangle").first()).toBeVisible();
+    await expect(graph.locator(".recharts-line, .recharts-area")).toHaveCount(0);
+  }
   await expect(page.getByRole("dialog").getByRole("link", { name: "UN SDG Global Database" }).first()).toHaveAttribute("href", "https://unstats.un.org/sdgs/dataportal");
   await page.getByRole("button", { name: "Close", exact: true }).click();
   for (const [card, graph] of [["Emissions estimates", "Emissions over time graph"], ["National reports", "Land-sector emissions graph"], ["NDC targets", "2030 emissions limits graph"]]) {
     await page.getByRole("button", { name: `View source: ${card}` }).click();
     await expect(page.getByRole("dialog").getByRole("img", { name: graph, exact: true })).toBeVisible();
+    for (const chart of await page.getByRole("dialog").getByRole("img", { name: /graph$/ }).all()) {
+      await expect(chart.locator(".recharts-bar-rectangle").first()).toBeVisible();
+      await expect(chart.locator(".recharts-line, .recharts-area")).toHaveCount(0);
+    }
     await page.getByRole("button", { name: "Close", exact: true }).click();
   }
   await page.screenshot({ path: "test-results/dashboard-simple-live.png", fullPage: true });

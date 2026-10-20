@@ -1,6 +1,6 @@
 /** A few shared evidence sources, rather than one repeated source card per pledge. */
 import { useState } from "react";
-import { Area, AreaChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { useEmissionsData } from "@/context/EmissionsDataContext";
 import { useUnData } from "@/hooks/use-un-data";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -33,11 +33,11 @@ export function DashboardEvidence() {
           <span className="mb-2 block text-xs text-muted-foreground">Emissions trend</span>
           <span className="block h-24 w-full" role="img" aria-label={`Climate TRACE emissions trend through ${traceYear}`}>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={emissions.economyWideTimeseries} margin={{ top: 6, bottom: 4, left: 2, right: 2 }}>
+              <BarChart data={emissions.economyWideTimeseries} margin={{ top: 6, bottom: 4, left: 2, right: 2 }}>
                 <XAxis dataKey="year" hide />
                 <Tooltip labelFormatter={(year) => `Year ${year}`} formatter={(value: number) => [`${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} million tonnes`, "Emissions"]} contentStyle={{ background: "hsl(var(--card))", borderColor: "hsl(var(--border))", borderRadius: 8, fontSize: 12 }} />
-                <Area type="linear" dataKey="value" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.15} strokeWidth={2} connectNulls={false} isAnimationActive={false} />
-              </AreaChart>
+                <Bar dataKey="value" fill="hsl(var(--primary))" radius={[2, 2, 0, 0]} maxBarSize={12} isAnimationActive={false} />
+              </BarChart>
             </ResponsiveContainer>
           </span>
           <span className="mt-1 flex justify-between text-xs text-muted-foreground"><span>{emissions.economyWideTimeseries[0]?.year}</span><span>{traceYear}</span></span>
@@ -78,11 +78,11 @@ function SourceTrend({ title, points, unit, source, href }: {
     <h3 className="text-sm font-semibold">{title}</h3>
     {points.some((point) => point.value != null) ? <div className="mt-3 h-40 w-full" role="img" aria-label={`${title} graph`}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 12 }}>
+        <BarChart data={points} margin={{ top: 8, right: 12, bottom: 0, left: 12 }}>
           <XAxis dataKey="year" axisLine={false} tickLine={false} minTickGap={24} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
           <Tooltip formatter={(value: number) => [`${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${unit}`, title]} contentStyle={{ background: "hsl(var(--card))", borderColor: "hsl(var(--border))", borderRadius: 8 }} />
-          <Line type="linear" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
-        </LineChart>
+          <Bar dataKey="value" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+        </BarChart>
       </ResponsiveContainer>
     </div> : <p className="py-6 text-sm text-muted-foreground">Loading observations…</p>}
     <p className="mt-2 text-xs text-muted-foreground">{href ? <a className="text-primary underline" href={href} target="_blank" rel="noreferrer">{source}</a> : source} · {unit}</p>
