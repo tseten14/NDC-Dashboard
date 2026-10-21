@@ -10,8 +10,8 @@
 import type { AppRole } from "@/hooks/use-current-role";
 
 /**
- * Officer roles: restricted to the Database tab only (create/submit/validate tickets).
- * Full-access roles (Senior Decision-Maker, Admin) see every tab and approve tickets.
+ * Officer roles see a short menu: field staff report what they saw, and
+ * reviewers check those reports. Senior Decision-Makers and Admins see every tab.
  */
 export const MY_WORK_ONLY_ROLES: AppRole[] = [
   "ProjectDeveloper",
@@ -19,6 +19,8 @@ export const MY_WORK_ONLY_ROLES: AppRole[] = [
   "MinistryDeliveryOfficer",
   "MRVOfficer",
 ];
+
+const FIELD_REPORT_ROLES: AppRole[] = ["ProjectDeveloper", "FieldOfficer", "MinistryDeliveryOfficer"];
 
 export function isMyWorkOnlyRole(role: AppRole | null): boolean {
   return role != null && MY_WORK_ONLY_ROLES.includes(role);
@@ -76,8 +78,8 @@ export function getDashboardPresets(role: AppRole | null): DashboardPresets {
 }
 
 export function getDefaultRoute(role: AppRole | null): string {
-  // Officer roles land on Database — their only tab.
-  if (isMyWorkOnlyRole(role)) return "/my-work";
+  if (role && FIELD_REPORT_ROLES.includes(role)) return "/report";
+  if (role === "MRVOfficer") return "/check";
   switch (role) {
     case "SeniorDecisionMaker":
       return "/";
@@ -108,13 +110,13 @@ export function getRoleContextMessage(role: AppRole | null): string {
     case "SeniorDecisionMaker":
       return "Full access — every tab plus approval of activities (tickets) submitted by officers in Database.";
     case "MRVOfficer":
-      return "Database — validate and QA submitted outputs.";
+      return "Check reports sent from the field.";
     case "MinistryDeliveryOfficer":
-      return "Database — create and submit activities for approval.";
+      return "Report work from your ministry, with a place and a photo.";
     case "FieldOfficer":
-      return "Database — log and submit field activities.";
+      return "Report what you saw. Add a place and a photo.";
     case "ProjectDeveloper":
-      return "Database — create activities and track delivery.";
+      return "Report a project, with a place and a photo.";
     case "Admin":
       return "Admin — full workflow, approvals, and configuration access.";
     default:
@@ -144,8 +146,8 @@ export function shouldShowAdvancedNav(role: AppRole | null): boolean {
 }
 
 export function isPrimaryNavVisible(role: AppRole | null, url: string): boolean {
-  // Officer roles only see the Database tab. Senior Decision-Maker and Admin see everything.
-  if (isMyWorkOnlyRole(role)) return url === "/my-work";
+  if (role && FIELD_REPORT_ROLES.includes(role)) return url === "/report" || url === "/my-work";
+  if (role === "MRVOfficer") return url === "/check" || url === "/my-work";
   return true;
 }
 
@@ -187,30 +189,30 @@ export function getHomeRoleStartHere(role: AppRole | null): {
     case "MRVOfficer":
       return {
         title: "As MRV Officer",
-        bullets: ["Validate and QA submitted outputs", "Work the validation queue", "All in Database"],
-        to: "/my-work",
-        cta: "Go to Database",
+        bullets: ["Check reports sent from the field", "Accept, send back, or ask for a closer look"],
+        to: "/check",
+        cta: "Check this",
       };
     case "MinistryDeliveryOfficer":
       return {
         title: "As Ministry Delivery Officer",
-        bullets: ["Create activities linked to targets", "Submit for approval", "Track status in Database"],
-        to: "/my-work",
-        cta: "Go to Database",
+        bullets: ["Report work from your ministry", "Add a place and a photo"],
+        to: "/report",
+        cta: "Report from the field",
       };
     case "FieldOfficer":
       return {
         title: "As Field Officer",
-        bullets: ["Log activities from the field", "Submit for approval", "Track status in Database"],
-        to: "/my-work",
-        cta: "Go to Database",
+        bullets: ["Report what you saw", "Add a place and a photo"],
+        to: "/report",
+        cta: "Report from the field",
       };
     case "ProjectDeveloper":
       return {
         title: "As Project Developer",
-        bullets: ["Create draft activities linked to targets", "Submit for ministry approval", "Track status in Database"],
-        to: "/my-work",
-        cta: "Go to Database",
+        bullets: ["Report a project", "Add a place and a photo"],
+        to: "/report",
+        cta: "Report from the field",
       };
     case "Admin":
       return {

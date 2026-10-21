@@ -10,7 +10,7 @@ import { useCountry } from "@/context/CountryContext";
 import { useCurrentRole } from "@/hooks/use-current-role";
 import { LOGIN_AUTH_ENABLED } from "@/lib/auth-config";
 import { lockOperatorSession } from "@/lib/operator-session";
-import { isPrimaryNavVisible } from "@/lib/role-capabilities";
+import { isMyWorkOnlyRole, isPrimaryNavVisible } from "@/lib/role-capabilities";
 import { RoleSwitcher } from "@/components/RoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -33,10 +33,11 @@ export function TopNav() {
   const menuNavigation = useRef(false);
   const visible = PRIMARY_NAV.filter((item) => isPrimaryNavVisible(activeRole, item.url));
   const current = PRIMARY_NAV.find((item) => item.url === "/" ? pathname === "/" : pathname === item.url || pathname.startsWith(`${item.url}/`));
-  const shortcuts = visible.filter(
-    (item) => !ALL_TOOLS_ONLY_PATHS.has(item.url) &&
-      (item.group === "Explore" || item.url === "/mwp-marketplace" || item.url === "/my-work"),
-  );
+  const shortcuts = visible.filter((item) => {
+    if (ALL_TOOLS_ONLY_PATHS.has(item.url)) return false;
+    if (item.url === "/report" || item.url === "/check") return isMyWorkOnlyRole(activeRole);
+    return item.group === "Explore" || item.url === "/mwp-marketplace" || item.url === "/my-work";
+  });
 
   useEffect(() => { setOpen(false); }, [pathname, activeRole]);
   useEffect(() => {
@@ -68,7 +69,7 @@ export function TopNav() {
       </a>
       <div className="mx-auto flex min-h-16 max-w-[90rem] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
         <NavLink to="/" end activeClassName="" aria-label="NDC Data Explorer home" className="flex min-w-0 items-center rounded-sm text-foreground underline-offset-4">
-          <span className="text-base font-bold sm:text-lg">NDC Data Explorer</span>
+          <span className="font-display text-lg font-medium tracking-tight">NDC Data Explorer</span>
         </NavLink>
         <div className="hidden items-center gap-4 md:flex">
           <Button variant="outline" size="sm" onClick={changeCountry} className="gap-2" aria-label="Change country">

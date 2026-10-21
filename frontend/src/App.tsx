@@ -19,7 +19,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TopNav } from "@/components/TopNav";
 import { Footer } from "@/components/Footer";
-import { AmbientBackground } from "@/components/AmbientBackground";
+import { cn } from "@/lib/utils";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { useAppState, AppStateContext } from "@/hooks/use-app-state";
 import { CockpitProvider } from "@/hooks/use-cockpit";
@@ -61,6 +61,10 @@ const SectorClassification = lazy(() => import("./pages/SectorClassification.tsx
 const ClassificationArchive = lazy(() => import("./pages/ClassificationArchive.tsx"));
 const ScenarioAnalysis = lazy(() => import("./pages/ScenarioAnalysis.tsx"));
 const DataIngestion = lazy(() => import("./pages/DataIngestion.tsx"));
+const OurData = lazy(() => import("./pages/OurData.tsx"));
+const Questions = lazy(() => import("./pages/Questions.tsx"));
+const FieldReport = lazy(() => import("./pages/FieldReport.tsx"));
+const CheckReports = lazy(() => import("./pages/CheckReports.tsx"));
 const MyWork = lazy(() => import("./pages/MyWork.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
 const StrategyLibrary = lazy(() => import("./pages/StrategyLibrary.tsx"));
@@ -153,14 +157,13 @@ function ProtectedShell() {
     <AppStateContext.Provider value={state}>
       <CockpitProvider>
           <div data-app-shell className="h-dvh flex flex-col w-full relative bg-background">
-            <AmbientBackground />
             <TopNav />
             <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1 min-h-0 min-w-0 overflow-auto relative z-10 outline-none">
                 <ErrorBoundary key={location.pathname} label="Page">
                 {/* Keyed wrapper remounts page content on route change.
                     No crossfade here: fading heavy pages (e.g. the GL map) on
                     every navigation caused a visible flash/flicker. */}
-                <div key={location.pathname} className="h-full">
+                <div key={location.pathname} className={cn("h-full", location.pathname !== "/map" && location.pathname !== "/district-translator" && "page-enter")}>
                 <PageData pathname={location.pathname}>
                 <Routes>
                   {/* Main */}
@@ -178,6 +181,10 @@ function ProtectedShell() {
                   <Route path="/evidence" element={<LazyPage><EvidenceMRV /></LazyPage>} />
                   <Route path="/finance" element={<LazyPage><FinanceInvestment /></LazyPage>} />
                   <Route path="/ingest" element={<LazyPage><DataIngestion /></LazyPage>} />
+                  <Route path="/our-data" element={<LazyPage><OurData /></LazyPage>} />
+                  <Route path="/questions" element={<LazyPage><Questions /></LazyPage>} />
+                  <Route path="/report" element={<LazyPage><FieldReport /></LazyPage>} />
+                  <Route path="/check" element={<LazyPage><CheckReports /></LazyPage>} />
                   <Route path="/ai-2030" element={<LazyPage><Ai2030Prediction /></LazyPage>} />
                   <Route path="/climate-finance" element={<LazyPage><ClimateFinance /></LazyPage>} />
                   <Route path="/documents" element={<LazyPage><PolicyDocuments /></LazyPage>} />

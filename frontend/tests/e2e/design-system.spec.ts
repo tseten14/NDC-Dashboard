@@ -11,6 +11,7 @@ import { seedUgandaSession } from "./helpers";
 // record routes are represented by their parent workflows below.
 const routes = [
   "/", "/dashboard", "/library", "/my-work", "/activities/new",
+  "/our-data", "/questions", "/report", "/check",
   "/executive", "/delivery", "/evidence", "/finance", "/ingest",
   "/ai-2030", "/climate-finance", "/documents", "/documents/view",
   "/mwp-marketplace", "/policy-impact", "/map", "/district-translator",

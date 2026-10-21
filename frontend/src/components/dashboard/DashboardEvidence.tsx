@@ -24,8 +24,8 @@ export function DashboardEvidence() {
   ];
   return <>
     <div className="space-y-5" aria-label="Shared evidence sources">
-      {cards.map((card) => <button key={card.title} type="button" onClick={() => setActiveSource(card.source)} aria-label={`View source: ${card.title}`} className="flex min-h-[132px] w-full flex-col justify-center rounded-xl border border-cyan-700/30 bg-cyan-50/20 px-5 py-5 text-left hover:border-cyan-600 dark:bg-slate-900 dark:hover:bg-slate-800">
-        <span className="text-xl font-semibold">{card.title}</span>
+      {cards.map((card) => <button key={card.title} type="button" onClick={() => setActiveSource(card.source)} aria-label={`View source: ${card.title}`} className="flex min-h-[132px] w-full flex-col justify-center border border-border bg-card px-5 py-5 text-left transition-colors hover:border-foreground/30">
+        <span className="font-display text-xl font-medium">{card.title}</span>
         <span className="mt-3 flex flex-wrap gap-2 text-xs text-slate-700 dark:text-slate-200">
           {[card.source, card.method, card.year].map((tag, index) => <span key={index} className="rounded-full bg-cyan-900/5 px-3 py-1 dark:bg-cyan-300/10">{tag}</span>)}
         </span>

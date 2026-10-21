@@ -29,16 +29,14 @@ export function RoleSwitcher() {
     const defaultRoute = getDefaultRoute(role);
     const onDashboard = location.pathname === "/dashboard" || location.pathname === "/ndc";
 
-    if (role === "ProjectDeveloper") {
-      navigate("/my-work");
+    if (role === "FieldOfficer" || role === "MinistryDeliveryOfficer" || role === "ProjectDeveloper") {
+      navigate("/report");
+    } else if (role === "MRVOfficer") {
+      navigate("/check");
     } else if (role === "Admin" && !location.pathname.startsWith("/admin")) {
       navigate("/admin");
     } else if (role === "SeniorDecisionMaker" && !onDashboard) {
       navigate(defaultRoute);
-    } else if (onDashboard && role === "MRVOfficer") {
-      navigate("/dashboard?sector=afolu", { replace: true });
-    } else if (onDashboard && (role === "FieldOfficer" || role === "SeniorDecisionMaker" || role === "MinistryDeliveryOfficer")) {
-      navigate("/dashboard", { replace: true });
     }
   };
 

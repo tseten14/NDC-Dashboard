@@ -18,6 +18,14 @@ export interface StoredActivity {
   created_by: string;
   created_at: string;
   updated_at: string;
+  kind?: "field";
+  latitude?: number | null;
+  longitude?: number | null;
+  photo_data_url?: string | null;
+  rough_cost?: string | null;
+  who_benefits?: string | null;
+  harm_to_check?: string | null;
+  review_label?: string | null;
 }
 
 export interface ActivityTargetLink {
@@ -197,6 +205,13 @@ export interface SaveActivityInput {
     notes: string | null;
     submitted_by: string;
   }[];
+  kind?: "field";
+  latitude?: number | null;
+  longitude?: number | null;
+  photo_data_url?: string | null;
+  rough_cost?: string | null;
+  who_benefits?: string | null;
+  harm_to_check?: string | null;
 }
 
 export function createActivity(input: SaveActivityInput): string {
@@ -217,6 +232,13 @@ export function createActivity(input: SaveActivityInput): string {
     created_by: input.created_by,
     created_at: now,
     updated_at: now,
+    kind: input.kind,
+    latitude: input.latitude ?? null,
+    longitude: input.longitude ?? null,
+    photo_data_url: input.photo_data_url ?? null,
+    rough_cost: input.rough_cost ?? null,
+    who_benefits: input.who_benefits ?? null,
+    harm_to_check: input.harm_to_check ?? null,
   });
   appendChildren(s, activityId, input, now);
   save(s);
@@ -278,6 +300,30 @@ function appendChildren(s: Store, activityId: string, input: SaveActivityInput, 
       created_at: now,
     });
   });
+}
+
+export function reviewFieldReport(
+  activityId: string,
+  label: "Accepted" | "Sent back" | "Needs a closer look",
+  userId: string,
+) {
+  const s = load();
+  const activity = s.activities.find((item) => item.id === activityId);
+  if (!activity) throw new Error("Activity not found");
+  const now = new Date().toISOString();
+  activity.workflow_state = label === "Accepted" ? "Approved" : label === "Sent back" ? "Returned" : "Pending";
+  activity.review_label = label;
+  activity.updated_at = now;
+  s.validations.push({
+    id: uid(),
+    entity_type: "activity",
+    entity_id: activityId,
+    status: label,
+    notes: null,
+    validated_by: userId,
+    validated_at: now,
+  });
+  save(s);
 }
 
 export function setActivityWorkflow(activityId: string, state: WorkflowState) {

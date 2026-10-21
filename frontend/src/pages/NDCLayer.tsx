@@ -25,6 +25,7 @@ import { SimpleTargetDetails } from "@/components/dashboard/SimpleTargetDetails"
 import { dashboardTargetData } from "@/lib/dashboard-target-data";
 import { targetTitle } from "@/lib/target-display";
 import { TargetProgressBoard } from "@/components/dashboard/TargetProgressBoard";
+import { WhatWeCanTellYou } from "@/components/dashboard/WhatWeCanTellYou";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -145,10 +146,10 @@ export default function NDCLayer() {
   const apiError = emissions.summaryError && !emissions.isApiReachable;
 
   return (
-    <div className="mx-auto min-h-full max-w-[90rem] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto min-h-full max-w-[90rem] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Uganda’s climate targets</h1>
+          <h1 className="font-display text-3xl font-medium tracking-tight sm:text-4xl">Uganda’s climate targets</h1>
           <p className="mt-2 text-sm text-muted-foreground">Targets, evidence and progress toward 2030.</p>
         </div>
         <DropdownMenu>
@@ -219,6 +220,7 @@ export default function NDCLayer() {
       </div>}
       {state.geographyLevel === "district" && <p className="mb-4 text-sm text-muted-foreground">District emissions are local context. NDC targets apply nationally; district progress is not scored.</p>}
 
+      <WhatWeCanTellYou target={selectedTarget} />
       <TargetProgressBoard selectedSector={state.selectedSector as SectorId} selectedTargetId={state.selectedTargetId} onSelectTarget={handleSelectTarget} />
 
       <Dialog open={detailsOpen && selectedTarget != null} onOpenChange={setDetailsOpen}>

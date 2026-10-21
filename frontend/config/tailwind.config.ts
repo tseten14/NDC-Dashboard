@@ -27,9 +27,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        brand: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
-        display: ['"Space Grotesk"', '"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        sans: ['"Source Sans 3"', "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        brand: ['"Source Sans 3"', "system-ui", "sans-serif"],
+        display: ['"Source Serif 4"', "Georgia", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",

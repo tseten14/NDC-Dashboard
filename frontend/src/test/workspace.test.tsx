@@ -69,16 +69,15 @@ describe("workspace navigation", () => {
   it("preserves role-specific visibility in shortcuts and the tool menu", () => {
     role.activeRole = "FieldOfficer";
     mountNavigation("/my-work");
-    expect(within(screen.getByRole("navigation", { name: "Primary navigation" })).getAllByRole("link")).toHaveLength(1);
+    expect(within(screen.getByRole("navigation", { name: "Primary navigation" })).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/report", "/my-work"]);
     fireEvent.click(screen.getByRole("button", { name: "Open all tools" }));
     const links = within(screen.getByRole("navigation", { name: "All workspace tools" })).getAllByRole("link");
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute("href", "/my-work");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/report", "/my-work"]);
   });
 });
 
 describe("startup and recovery", () => {
-  it.each(["/", "/map", "/district-translator", "/sector-classification", "/scenario-analysis", "/docs", "/activities/new", "/my-work", "/ingest"])("does not load national dashboard requests for %s", (path) => {
+  it.each(["/", "/map", "/district-translator", "/sector-classification", "/scenario-analysis", "/docs", "/activities/new", "/my-work", "/ingest", "/our-data", "/questions", "/report", "/check"])("does not load national dashboard requests for %s", (path) => {
     expect(routeNeedsEmissions(path)).toBe(false);
   });
   it.each(["/dashboard", "/ndc", "/library", "/exports", "/dashboard/"])("loads shared data where required: %s", (path) => {
