@@ -19,13 +19,13 @@ export const CLIMATE_TRACE_DOCS_URL = `${CLIMATE_TRACE_BASE_URL}/docs/index.html
 export const CLIMATE_TRACE_GADM_UGANDA = "UGA";
 export const CLIMATE_TRACE_GAS = "co2e_100yr";
 export const CLIMATE_TRACE_SOURCE_TAG = `climatetrace_api_${CLIMATE_TRACE_API_VERSION}`;
-/** Published release checked against https://climatetrace.org/data on 2026-09-28.
+/** Published release checked against https://climatetrace.org/data on 2026-11-02.
  * The API response does not attest to this release number. */
 export const TRACE_RELEASE = {
-  version: "5.11.0",
-  published_at: "2026-09-24",
-  data_through: "2026-07",
-  verified_at: "2026-09-28",
+  version: "5.12.0",
+  published_at: "2026-10-29",
+  data_through: "2026-08",
+  verified_at: "2026-11-02",
   url: "https://climatetrace.org/data",
 };
 

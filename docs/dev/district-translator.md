@@ -2,9 +2,9 @@
 
 ## Data and releases
 
-The translator reads the current Climate TRACE v7 API. The latest published database release checked on **28 September 2026** is **5.11.0**, published 24 September 2026, with monthly data through July 2026. References: https://climatetrace.org/data and https://api.climatetrace.org/v7/docs/index.html.
+The translator reads the current Climate TRACE v7 API. The latest published database release checked on **2 November 2026** is **5.12.0**, published 29 October 2026, with monthly data through August 2026. References: https://climatetrace.org/data and https://api.climatetrace.org/v7/docs/index.html.
 
-The API does not identify its underlying database release in source replies. Reports therefore carry both the verified **published release** and `api_dataset_release: null`. Do not claim that the API has independently attested to release 5.11.0. Requests always query its live endpoint, with an hour-long in-memory cache and shared in-flight requests. The timestamp is when that source dataset was fetched, not when a polygon was drawn. Each trend year retains its own retrieval timestamp. Published release metadata is reviewed and updated in `config/climateTrace.js` after each release. The default complete year remains 2025; 2026 is available as partial-year context and is excluded from annual YoY comparisons.
+The API does not identify its underlying database release in source replies. Reports therefore carry both the verified **published release** and `api_dataset_release: null`. Do not claim that the API has independently attested to release 5.12.0. Requests always query its live endpoint, with an hour-long in-memory cache and shared in-flight requests. The timestamp is when that source dataset was fetched, not when a polygon was drawn. Each trend year retains its own retrieval timestamp. Published release metadata is reviewed and updated in `config/climateTrace.js` after each release. The default complete year remains 2025; 2026 is available as partial-year context and is excluded from annual YoY comparisons.
 
 ## Current website behavior
 

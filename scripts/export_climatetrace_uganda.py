@@ -58,11 +58,11 @@ def close(actual, expected, label):
             f'{label}: {actual} != {expected} tonnes')
 
 
-def index_rows(rows, dimensions, year=None):
+def index_rows(rows, dimensions, year=None, gas=GAS):
     require(isinstance(rows, list) and rows, 'Missing aggregate observations')
     indexed = {}
     for row in rows:
-        require(row.get('gas') == GAS, 'Unexpected gas')
+        require(row.get('gas') == gas, 'Unexpected gas')
         if year is not None:
             require(row.get('year') == year, 'Unexpected inventory year')
             require(type(row.get('month')) is int and 1 <= row['month'] <= 12,
@@ -74,19 +74,19 @@ def index_rows(rows, dimensions, year=None):
 
 
 def validate_aggregate(payload, year, expected_sectors=None,
-                       expected_subsectors=None):
+                       expected_subsectors=None, gas=GAS):
     location = payload.get('location', {})
     require(location.get('gadmId') == COUNTRY and
             location.get('country') == COUNTRY, 'Unexpected geography')
-    annual = index_rows(payload['totals']['summaries'], ())
-    monthly = index_rows(payload['totals']['timeseries'], ('month',), year)
-    sectors = index_rows(payload['sectors']['summaries'], ('sector',))
+    annual = index_rows(payload['totals']['summaries'], (), gas=gas)
+    monthly = index_rows(payload['totals']['timeseries'], ('month',), year, gas)
+    sectors = index_rows(payload['sectors']['summaries'], ('sector',), gas=gas)
     sector_months = index_rows(payload['sectors']['timeseries'],
-                               ('sector', 'month'), year)
+                               ('sector', 'month'), year, gas)
     subsectors = index_rows(payload['subsectors']['summaries'],
-                            ('sector', 'subsector'))
+                            ('sector', 'subsector'), gas=gas)
     observations = index_rows(payload['subsectors']['timeseries'],
-                               ('sector', 'subsector', 'month'), year)
+                               ('sector', 'subsector', 'month'), year, gas)
     months = set(range(1, 13))
     require(set(monthly) == {(m,) for m in months}, 'Missing national month')
     require({s for s, _ in subsectors} == {s for s, in sectors},
@@ -127,12 +127,12 @@ def validate_aggregate(payload, year, expected_sectors=None,
             'subsectors': subsectors, 'observations': observations}
 
 
-def make_rows(validated, year, endpoint, timestamp):
+def make_rows(validated, year, endpoint, timestamp, gas=GAS):
     rows = []
     for (sector, subsector, month), quantity in sorted(
             validated['observations'].items()):
         rows.append(dict(zip(FIELDS, [
-            COUNTRY, 'Uganda', COUNTRY, year, month, f'{year}-{month:02d}', GAS,
+            COUNTRY, 'Uganda', COUNTRY, year, month, f'{year}-{month:02d}', gas,
             sector, subsector, quantity, quantity / MILLION,
             'Removal (net negative)' if quantity < 0 else
             'Emission' if quantity > 0 else 'Zero',
@@ -143,13 +143,13 @@ def make_rows(validated, year, endpoint, timestamp):
     return rows
 
 
-def add_source_page(sources, seen, page, year):
+def add_source_page(sources, seen, page, year, gas=GAS):
     require(isinstance(page, list), 'Source response is not an array')
     for row in page:
         require(row.get('country') == COUNTRY and row.get('year') == year
-                and row.get('gas') == GAS, 'Unexpected source scope')
+                and row.get('gas') == gas, 'Unexpected source scope')
         require(row.get('id') is not None, 'Missing source identifier')
-        key = (str(row['id']), year, GAS)
+        key = (str(row['id']), year, gas)
         require(key not in seen, f'Duplicate source across pages: {key}')
         number(row.get('emissionsQuantity'))
         seen.add(key)
@@ -173,7 +173,7 @@ def source_pages(client, params, page_size=10000):
         if 'sectors' in params:
             require(all(r.get('sector') == params['sectors'] for r in page),
                     'Source sector filter was ignored')
-        add_source_page(sources, seen, page, params['year'])
+        add_source_page(sources, seen, page, params['year'], params.get('gas', GAS))
         offset += len(page)
         require(page_count < 1000, 'Source pagination did not terminate')
     return sources, page_count

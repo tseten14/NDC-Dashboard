@@ -4,7 +4,7 @@ This is the implementation contract for live emissions. Read it with [architectu
 
 ## Version, scope, and units
 
-- `config/climateTrace.js` pins **API v7** and `gas=co2e_100yr`. API version is independent of the monthly data release. The API response does not attest to a dataset release. The last manually checked published release is recorded in `config/climateTrace.js`; update it only after checking Climate TRACE's data page. As checked on 28 September 2026, that page lists release **5.11.0** (24 September, monthly data through July 2026).
+- `config/climateTrace.js` pins **API v7** and `gas=co2e_100yr`. API version is independent of the monthly data release. The API response does not attest to a dataset release. The last manually checked published release is recorded in `config/climateTrace.js`; update it only after checking Climate TRACE's data page. As checked on 2 November 2026, that page lists release **5.12.0** (29 October, monthly data through August 2026).
 - National dashboard history begins in 2015. `latestInventoryYear()` deliberately caps complete annual dashboard history at **2025**. The translator offers 2021–2026 and labels 2026 partial. Do not compare a partial year with a complete year as if coverage were equal.
 - Upstream `emissionsQuantity` is tonnes CO₂e. `shared/emissionsUnits.js` converts to MtCO₂e by dividing by 1,000,000. Keep negative land-sector removals and distinguish `null` (unavailable) from zero. Keep full precision in source calculations; round display values at the boundary.
 

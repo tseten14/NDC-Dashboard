@@ -5,6 +5,10 @@ Uganda national aggregate for 2024, CO₂e using the 100-year warming period**.
 It covers every sector and subsector returned by the live API definitions.
 This is Climate TRACE inventory data, not the older demonstration series.
 
+For 2015–2025, all five gases and source-level detail that still adds up to
+the national totals, use `data/exports/uganda-complete-inventory/` instead; see
+[docs/qlik/uganda-complete-inventory.md](qlik/uganda-complete-inventory.md).
+
 ## What a row means
 
 Each row is one **national subsector in one calendar month**. The current
