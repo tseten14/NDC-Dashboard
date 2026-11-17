@@ -945,7 +945,13 @@ router.post("/ingest/scan", requireSameSiteRequest, uploadMiddleware, async (req
       },
       files: results,
     };
-    safeParseOrLog(ingestScanReportSchema, payload, "ingest.scan");
+    const validated = safeParseOrLog(ingestScanReportSchema, payload, "ingest.scan");
+    if (!validated.ok) {
+      return sendServerError(req, res, validated.error, "invalid_ingest_scan_report", {
+        code: "invalid_ingest_scan_report",
+        message: "Scan report failed validation.",
+      });
+    }
     return res.json(payload);
   } catch (err) {
     return sendServerError(req, res, err, "ingest_scan_failed", {

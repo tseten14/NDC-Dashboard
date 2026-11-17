@@ -39,7 +39,13 @@ router.get("/indicators/panel", async (req, res) => {
     const { since, to } = range;
     const targets = isMockMode() ? await getIndicatorPanel(since, to) : (await getConnectedIndicatorPanel(since, to)).targets;
     const payload = { since, to, targets, data_source: isMockMode() ? "bundled catalog" : "UNData Commons MCP and sourced national reports" };
-    safeParseOrLog(indicatorPanelResponseSchema, payload, "indicators.panel");
+    const validated = safeParseOrLog(indicatorPanelResponseSchema, payload, "indicators.panel");
+    if (!validated.ok) {
+      return sendServerError(req, res, validated.error, "invalid_indicator_panel", {
+        code: "invalid_indicator_panel",
+        message: "Indicator panel data failed validation.",
+      });
+    }
     return res.json(payload);
   } catch (err) {
     return sendServerError(req, res, err, "indicators_panel_failed");
