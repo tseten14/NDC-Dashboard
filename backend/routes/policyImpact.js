@@ -43,7 +43,13 @@ router.get("/policy-cases/:id", (req, res) => {
   try {
     const c = getPolicyCaseById(req.params.id);
     if (!c) return sendClientError(res, 404, "case_not_found");
-    safeParseOrLog(policyCaseSchema, c, "policyCase.detail");
+    const validated = safeParseOrLog(policyCaseSchema, c, "policyCase.detail");
+    if (!validated.ok) {
+      return sendServerError(req, res, validated.error, "invalid_policy_case", {
+        code: "invalid_policy_case",
+        message: "Policy case data failed validation.",
+      });
+    }
     return res.json({ case: c, data_source: "bundled KCI corpus" });
   } catch (err) {
     return sendServerError(req, res, err, "policy_case_get_failed");
@@ -67,7 +73,13 @@ router.post("/policy-impact/forecast", (req, res) => {
       return sendClientError(res, 503, "verified_evidence_unavailable", "No policy cases with verified quantitative evidence are available. A forecast cannot be produced.");
     }
     const result = runPolicyImpactForecast(cases, parsed.data);
-    safeParseOrLog(forecastResponseSchema, result, "policyImpact.forecast");
+    const validated = safeParseOrLog(forecastResponseSchema, result, "policyImpact.forecast");
+    if (!validated.ok) {
+      return sendServerError(req, res, validated.error, "invalid_policy_forecast", {
+        code: "invalid_policy_forecast",
+        message: "Policy forecast failed validation.",
+      });
+    }
     return res.json(result);
   } catch (err) {
     return sendServerError(req, res, err, "policy_impact_forecast_failed");

@@ -350,6 +350,7 @@ router.get("/emissions/progress", async (req, res) => {
       ? [...series].reverse().find((p) => p.value != null) ?? null
       : null;
     const target = NDC_TARGETS[sector];
+    const refYear = Math.min(range.to, latestInventoryYear());
 
     return res.json({
       sector,
@@ -362,9 +363,9 @@ router.get("/emissions/progress", async (req, res) => {
       target_value: target.target,
       latest_year: latest?.year ?? null,
       latest_value: latest?.value != null ? +latest.value : null,
-      progress_comparable: !isDistrict && target.progress_comparable !== false && latest?.year === range.to,
-      progress_pct: isDistrict || latest?.year !== range.to ? null : progress?.progress_pct ?? null,
-      status: isDistrict || latest?.year !== range.to ? "unknown" : progress?.status ?? "unknown",
+      progress_comparable: !isDistrict && target.progress_comparable !== false && latest?.year === refYear,
+      progress_pct: isDistrict || latest?.year !== refYear ? null : progress?.progress_pct ?? null,
+      status: isDistrict || latest?.year !== refYear ? "unknown" : progress?.status ?? "unknown",
       progress_method: progress?.progress_method ?? null,
       bau_2030: target.bau_2030 ?? null,
       data_source: "Climate TRACE",

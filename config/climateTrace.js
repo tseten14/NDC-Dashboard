@@ -73,7 +73,24 @@ export async function fetchUpstream(url, label) {
     if (declared > UPSTREAM_MAX_BYTES) {
       throw new Error(`Climate TRACE ${label} response too large`);
     }
-    return await res.json();
+    const reader = res.body?.getReader();
+    if (!reader) {
+      return await res.json();
+    }
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > UPSTREAM_MAX_BYTES) {
+        await reader.cancel();
+        throw new Error(`Climate TRACE ${label} response too large`);
+      }
+      chunks.push(value);
+    }
+    const text = Buffer.concat(chunks).toString("utf8");
+    return JSON.parse(text);
   } catch (err) {
     if (err?.name === "AbortError") {
       throw new Error(`Climate TRACE ${label} timed out after ${UPSTREAM_TIMEOUT_MS}ms`);
@@ -115,15 +132,15 @@ export async function fetchSubsectorEmissionsForYear(year, subsectorSlug, gadmId
     year, gas: CLIMATE_TRACE_GAS, gadmId, subsectors: subsectorSlug,
   });
   const data = await fetchUpstream(url, "subsector emissions");
-  const parsed = climateTraceEmissionsResponseSchema.safeParse(data);
-  if (!parsed.success) throw new Error("Climate TRACE subsector response failed schema validation");
+  const parsed = safeParseOrLog(climateTraceEmissionsResponseSchema, data, "climateTrace.subsectorEmissions");
+  if (!parsed.ok) throw new Error("Climate TRACE subsector response failed schema validation");
   const summaries = parsed.data.totals?.summaries ?? [];
   const summary = summaries.find((item) => item.gas === CLIMATE_TRACE_GAS);
   if (summaries.length && !summary) throw new Error("Climate TRACE subsector response has an unexpected gas");
   const tonnes = summary?.emissionsQuantity;
   if (tonnes == null) return null;
   if (!Number.isFinite(tonnes)) throw new Error("Climate TRACE subsector response has invalid emissions");
-  return { year, tonnes, mtco2e: tonnes / 1_000_000, source_url: url };
+  return { year, tonnes, mtco2e: toMtco2e(tonnes), source_url: url };
 }
 
 /**
