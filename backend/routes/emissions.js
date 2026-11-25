@@ -23,6 +23,7 @@ import {
 } from "../../shared/queryParams.js";
 import { SUBNATIONAL_INVENTORY_YEAR_MIN } from "../../config/ugandaDistrictGadm.js";
 import { checkApiHealth, getSources, getSpatialConfidence, getEmissionSourcesForMap } from "../services/climatetrace.js";
+import { getMissingSlugsForSectorYear } from "../services/climateTraceTimeseries.js";
 import { getPolygonInsights } from "../services/polygonInsights.js";
 import { classificationCatalog, getCachedClassificationSeries } from "../services/classificationSeries.js";
 import { getCachedTranslatorReconciliation } from "../services/translator/reconciliation.js";
@@ -350,6 +351,10 @@ router.get("/emissions/progress", async (req, res) => {
       ? [...series].reverse().find((p) => p.value != null) ?? null
       : null;
     const target = NDC_TARGETS[sector];
+    const refYear = Math.min(range.to, latestInventoryYear());
+    const missingSlugs = isDistrict ? [] : await getMissingSlugsForSectorYear(sector, refYear, geo.gadmId);
+    const progressBlocked =
+      isDistrict || latest?.year !== refYear || missingSlugs.length > 0 || latest?.value == null;
 
     return res.json({
       sector,
@@ -362,9 +367,10 @@ router.get("/emissions/progress", async (req, res) => {
       target_value: target.target,
       latest_year: latest?.year ?? null,
       latest_value: latest?.value != null ? +latest.value : null,
-      progress_comparable: !isDistrict && target.progress_comparable !== false && latest?.year === range.to,
-      progress_pct: isDistrict || latest?.year !== range.to ? null : progress?.progress_pct ?? null,
-      status: isDistrict || latest?.year !== range.to ? "unknown" : progress?.status ?? "unknown",
+      progress_comparable: !isDistrict && target.progress_comparable !== false && latest?.year === refYear,
+      progress_pct: progressBlocked ? null : progress?.progress_pct ?? null,
+      status: progressBlocked ? "unknown" : progress?.status ?? "unknown",
+      missing_slugs: missingSlugs,
       progress_method: progress?.progress_method ?? null,
       bau_2030: target.bau_2030 ?? null,
       data_source: "Climate TRACE",

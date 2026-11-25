@@ -47,7 +47,67 @@ export function climateTraceUrl(path, params = {}) {
 /** How long to wait for Climate TRACE before giving up on a request. */
 const UPSTREAM_TIMEOUT_MS = Number(process.env.CLIMATE_TRACE_TIMEOUT_MS ?? 15_000);
 /** Largest upstream response accepted, as a guard against a runaway payload. */
-const UPSTREAM_MAX_BYTES = 25 * 1024 * 1024;
+const UPSTREAM_MAX_BYTES = Number(process.env.CLIMATE_TRACE_MAX_BYTES ?? 25 * 1024 * 1024);
+
+/**
+ * Read a fetch Response body with a byte ceiling (works with or without Content-Length).
+ * @param {Response} res
+ * @param {string} label
+ * @param {number} maxBytes
+ */
+async function readJsonBodyWithLimit(res, label, maxBytes) {
+  const declared = Number(res.headers.get("content-length") ?? 0);
+  if (declared > maxBytes) {
+    throw new Error(`Climate TRACE ${label} response too large`);
+  }
+  const body = res.body;
+  if (!body) {
+    if (typeof res.json === "function") {
+      const data = await res.json();
+      let size = 0;
+      try {
+        size = JSON.stringify(data).length;
+      } catch {
+        size = 0;
+      }
+      if (size > maxBytes) {
+        throw new Error(`Climate TRACE ${label} response too large`);
+      }
+      return data;
+    }
+    const text = await res.text();
+    if (text.length > maxBytes) {
+      throw new Error(`Climate TRACE ${label} response too large`);
+    }
+    return JSON.parse(text);
+  }
+  const reader = body.getReader();
+  const chunks = [];
+  let received = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.byteLength;
+      if (received > maxBytes) {
+        await reader.cancel();
+        throw new Error(`Climate TRACE ${label} response too large`);
+      }
+      chunks.push(value);
+    }
+  } catch (err) {
+    await reader.cancel().catch(() => {});
+    throw err;
+  }
+  const merged = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const text = new TextDecoder().decode(merged);
+  return JSON.parse(text);
+}
 
 /**
  * Fetch from Climate TRACE with a deadline and a size ceiling.
@@ -69,11 +129,7 @@ export async function fetchUpstream(url, label) {
     if (!res.ok) {
       throw new Error(`Climate TRACE ${label} error: ${res.status}`);
     }
-    const declared = Number(res.headers.get("content-length") ?? 0);
-    if (declared > UPSTREAM_MAX_BYTES) {
-      throw new Error(`Climate TRACE ${label} response too large`);
-    }
-    return await res.json();
+    return await readJsonBodyWithLimit(res, label, UPSTREAM_MAX_BYTES);
   } catch (err) {
     if (err?.name === "AbortError") {
       throw new Error(`Climate TRACE ${label} timed out after ${UPSTREAM_TIMEOUT_MS}ms`);
@@ -115,15 +171,15 @@ export async function fetchSubsectorEmissionsForYear(year, subsectorSlug, gadmId
     year, gas: CLIMATE_TRACE_GAS, gadmId, subsectors: subsectorSlug,
   });
   const data = await fetchUpstream(url, "subsector emissions");
-  const parsed = climateTraceEmissionsResponseSchema.safeParse(data);
-  if (!parsed.success) throw new Error("Climate TRACE subsector response failed schema validation");
+  const parsed = safeParseOrLog(climateTraceEmissionsResponseSchema, data, "climateTrace.subsectorEmissions");
+  if (!parsed.ok) throw new Error("Climate TRACE subsector response failed schema validation");
   const summaries = parsed.data.totals?.summaries ?? [];
   const summary = summaries.find((item) => item.gas === CLIMATE_TRACE_GAS);
   if (summaries.length && !summary) throw new Error("Climate TRACE subsector response has an unexpected gas");
   const tonnes = summary?.emissionsQuantity;
   if (tonnes == null) return null;
   if (!Number.isFinite(tonnes)) throw new Error("Climate TRACE subsector response has invalid emissions");
-  return { year, tonnes, mtco2e: tonnes / 1_000_000, source_url: url };
+  return { year, tonnes, mtco2e: toMtco2e(tonnes), source_url: url };
 }
 
 /**

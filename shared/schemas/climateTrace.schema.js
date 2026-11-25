@@ -16,19 +16,33 @@ export const climateTraceSummarySchema = z.object({
   percentage: z.number().nullable().optional(),
 });
 
-export const climateTraceEmissionsResponseSchema = z.object({
-  totals: z
-    .object({
-      summaries: z.array(climateTraceSummarySchema).optional(),
-    })
-    .optional(),
-  sectors: z
-    .object({
-      summaries: z.array(climateTraceSummarySchema).optional(),
-    })
-    .optional(),
-  location: z.unknown().optional(),
-});
+export const climateTraceEmissionsResponseSchema = z
+  .object({
+    totals: z
+      .object({
+        summaries: z.array(climateTraceSummarySchema).optional(),
+      })
+      .optional(),
+    sectors: z
+      .object({
+        summaries: z.array(climateTraceSummarySchema).optional(),
+      })
+      .optional(),
+    location: z.unknown().optional(),
+  })
+  .superRefine((data, ctx) => {
+    const totalSummaries = data.totals?.summaries;
+    const sectorSummaries = data.sectors?.summaries;
+    const hasTotals = Array.isArray(totalSummaries) && totalSummaries.length > 0;
+    const hasSectors = Array.isArray(sectorSummaries) && sectorSummaries.length > 0;
+    if (!hasTotals && !hasSectors) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Climate TRACE emissions response missing summaries",
+        path: ["totals", "summaries"],
+      });
+    }
+  });
 
 export const climateTraceRankingRowSchema = z.object({
   country: z.string(),
