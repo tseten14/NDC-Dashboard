@@ -81,6 +81,9 @@ function parseYearQuery(query, gadmId = UGANDA_NATIONAL_GADM) {
  */
 function resolveGeography(query) {
   const raw = query.gadm_id ?? query.district ?? query.geography;
+  if (raw != null && typeof raw !== "string") {
+    return { error: "invalid_geography", status: 400 };
+  }
   if (raw == null || raw === "" || raw === "national" || raw === UGANDA_NATIONAL_GADM) {
     return { gadmId: UGANDA_NATIONAL_GADM, districtName: null };
   }
