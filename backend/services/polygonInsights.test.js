@@ -115,9 +115,16 @@ describe("Translator aggregation", () => {
     expect(result.selection_name).toBe("Kampala");
     expect(result.intersected_districts[0].overlap_pct).toBe(100);
   });
+  it("accepts a four-digit year sent as a JSON string", async () => {
+    const load = vi.fn(async (year) => dataset(year));
+    const result = await getPolygonInsights({ geometry: kampalaTriangle, year: "2025" }, load);
+    expect(result.error).toBeUndefined();
+    expect(result.source_count).toBe(1);
+    expect(load).toHaveBeenCalledWith(2025);
+  });
   it("validates the request before making upstream calls", async () => {
     const load = vi.fn();
-    expect((await getPolygonInsights({ geometry: kampalaTriangle, year: "2025" }, load)).error).toBe("unsupported_year");
+    expect((await getPolygonInsights({ geometry: kampalaTriangle, year: "20ab" }, load)).error).toBe("unsupported_year");
     expect((await getPolygonInsights({ geometry: kampalaTriangle, year: 2025, sectors: "power" }, load)).error).toBe("invalid_sectors");
     expect((await getPolygonInsights({ year: 2025, selectionKind: "district", districtId: "fake" }, load)).error).toBe("district_not_found");
     expect(load).not.toHaveBeenCalled();
