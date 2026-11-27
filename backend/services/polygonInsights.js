@@ -29,7 +29,9 @@ export function summarizeSources(sources) {
 }
 
 export async function getPolygonInsights({ geometry, year, sectors, selectionKind = "custom", districtId }, loadSources = getTranslatorSources) {
-  if (!TRANSLATOR_YEARS.includes(year)) return { error: "unsupported_year" };
+  const parsedYear = typeof year === "string" && /^\d{4}$/.test(year) ? Number(year) : year;
+  if (!Number.isInteger(parsedYear) || !TRANSLATOR_YEARS.includes(parsedYear)) return { error: "unsupported_year" };
+  year = parsedYear;
   if (!["custom", "district"].includes(selectionKind)) return { error: "invalid_selection_kind" };
   if (sectors !== undefined && (!Array.isArray(sectors) || sectors.length > 50 || sectors.some((sector) => typeof sector !== "string" || !/^[a-z][a-z0-9-]{0,99}$/.test(sector)))) return { error: "invalid_sectors" };
   let validation;

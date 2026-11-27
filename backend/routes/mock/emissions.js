@@ -20,9 +20,13 @@ import { NDC_TARGETS } from "../../../config/ndcTargets.js";
 const router = express.Router();
 
 function mockTimeseries(sector, since, to) {
+  const base = NDC_TARGETS[sector]?.baseline;
   const out = [];
   for (let y = since; y <= to; y++) {
-    const base = NDC_TARGETS[sector]?.baseline ?? 40;
+    if (base == null || typeof base !== "number") {
+      out.push({ year: y, value: null });
+      continue;
+    }
     const t = (y - since) / Math.max(1, to - since);
     const value = +(base - t * (base * 0.15)).toFixed(2);
     out.push({ year: y, value: y % 5 === 0 ? null : value });
@@ -62,8 +66,8 @@ router.get("/emissions/progress", (req, res) => {
     target_year: t.target_year,
     target_value: t.target,
     latest_year: 2023,
-    latest_value: +(t.baseline * 0.92).toFixed(2),
-    progress_pct: 62,
+    latest_value: typeof t.baseline === "number" ? +(t.baseline * 0.92).toFixed(2) : null,
+    progress_pct: typeof t.baseline === "number" ? 62 : null,
     status: "mixed",
     data_source: "MOCK",
   });
@@ -98,8 +102,8 @@ router.get("/provenance", (_req, res) => {
     methodology: "Mock fixture for development",
     coverage_years: "2015–2024",
     mrv_owner: "Ministry of Water and Environment",
-    qa_qc_status: "OK",
-    validated: true,
+    qa_qc_status: "MOCK",
+    validated: false,
     last_updated: new Date().toISOString().split("T")[0],
   });
 });
