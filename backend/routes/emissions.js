@@ -13,13 +13,15 @@ import {
   getSectorSummary,
   getEmissionsDashboard,
   progressFromTimeseries,
+  traceYoYPct,
   getProvenancePayload,
 } from "../services/emissionsData.js";
+import { getMissingSlugsForSectorYear } from "../services/climateTraceTimeseries.js";
 import { defaultInventoryRange, latestInventoryYear, TRACE_RELEASE } from "../../config/climateTrace.js";
 import {
   parseInventoryRange,
   parseOptionalInventoryYear,
-  parsePositiveInt,
+  parseLimitOffset,
 } from "../../shared/queryParams.js";
 import { SUBNATIONAL_INVENTORY_YEAR_MIN } from "../../config/ugandaDistrictGadm.js";
 import { checkApiHealth, getSources, getSpatialConfidence, getEmissionSourcesForMap } from "../services/climatetrace.js";
@@ -30,7 +32,7 @@ import { classificationMapping } from "../../config/classificationMappings.js";
 import { getTranslatorSources, TRACE_PROVIDER, TRANSLATOR_YEARS, DEFAULT_TRANSLATOR_YEAR } from "../services/translator/climateTrace.js";
 import { BOUNDARY_PROVENANCE } from "../services/translator/geometry.js";
 import { getSectorPredictions } from "../services/predictionEngine.js";
-import { NDC_TARGETS } from "../../config/ndcTargets.js";
+import { NDC_TARGETS, SECTOR_SCOPE_NOTES } from "../../config/ndcTargets.js";
 import {
   UGANDA_NATIONAL_GADM,
   resolveDistrictGadm,
@@ -140,11 +142,11 @@ router.get("/emissions/sources", async (req, res) => {
     const yearResult = parseYearQuery(req.query, geo.gadmId);
     if (yearResult.error) return res.status(400).json({ error: yearResult.error });
     const year = yearResult.value;
-    const limit = parsePositiveInt(req.query.limit, 25, { max: 200 });
-    const offset = parsePositiveInt(req.query.offset, 0);
-    if (limit == null || offset == null) {
-      return res.status(400).json({ error: "limit and offset must be non-negative integers" });
+    const pagination = parseLimitOffset(req.query);
+    if (pagination.error) {
+      return res.status(400).json({ error: pagination.error, message: pagination.message });
     }
+    const { limit, offset } = pagination;
     const subsectors = typeof req.query.subsectors === "string" ? req.query.subsectors : "";
 
     const result = await getSources({ gadmId: geo.gadmId, year, subsectors, limit, offset });
@@ -344,12 +346,20 @@ router.get("/emissions/progress", async (req, res) => {
     if (range.error) return res.status(400).json({ error: range.error });
     const isDistrict = geo.gadmId !== UGANDA_NATIONAL_GADM;
 
+    const refYear = Math.min(range.to, latestInventoryYear());
     const series = await getTimeseries(sector, range.since, range.to, geo.gadmId);
     const progress = progressFromTimeseries(series, sector);
     const latest = series.length
       ? [...series].reverse().find((p) => p.value != null) ?? null
       : null;
     const target = NDC_TARGETS[sector];
+    const missingSlugs = await getMissingSlugsForSectorYear(sector, refYear, geo.gadmId);
+    const trace_yoy_pct = traceYoYPct(series, latest?.year ?? null, latest?.value ?? null);
+    const progressComparable =
+      !isDistrict && target.progress_comparable !== false && latest?.year === refYear && missingSlugs.length === 0;
+    const progressPct =
+      isDistrict || latest?.year !== refYear || missingSlugs.length ? null : progress?.progress_pct ?? null;
+    const progressStatus = progressPct == null ? "unknown" : progress?.status ?? "unknown";
 
     return res.json({
       sector,
@@ -362,11 +372,22 @@ router.get("/emissions/progress", async (req, res) => {
       target_value: target.target,
       latest_year: latest?.year ?? null,
       latest_value: latest?.value != null ? +latest.value : null,
-      progress_comparable: !isDistrict && target.progress_comparable !== false && latest?.year === range.to,
-      progress_pct: isDistrict || latest?.year !== range.to ? null : progress?.progress_pct ?? null,
-      status: isDistrict || latest?.year !== range.to ? "unknown" : progress?.status ?? "unknown",
+      progress_comparable: progressComparable,
+      progress_pct: progressPct,
+      status: progressStatus,
       progress_method: progress?.progress_method ?? null,
+      methodology:
+        progress?.progress_method === "bau_cap"
+          ? "ndc_bau_cap_vs_trace_observed"
+          : "ndc_baseline_vs_trace_observed",
       bau_2030: target.bau_2030 ?? null,
+      scope_note: SECTOR_SCOPE_NOTES[sector] ?? null,
+      trace_yoy_pct,
+      baseline_vs_trace_delta_mt:
+        !isDistrict && latest?.value != null && target.baseline != null
+          ? +(latest.value - target.baseline).toFixed(2)
+          : null,
+      missing_slugs: missingSlugs,
       data_source: "Climate TRACE",
       geography: isDistrict ? "district" : "national",
       gadm_id: geo.gadmId,

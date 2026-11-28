@@ -78,3 +78,18 @@ export function parsePositiveInt(raw, defaultValue, { max } = {}) {
   if (max != null && n > max) return max;
   return n;
 }
+
+/**
+ * Parse limit/offset for paginated Climate TRACE source listings.
+ */
+export function parseLimitOffset(query, { defaultLimit = 25, maxLimit = 200 } = {}) {
+  const limit = parsePositiveInt(query.limit, defaultLimit, { max: maxLimit });
+  const offset = parsePositiveInt(query.offset, 0);
+  if (limit == null || offset == null || limit < 1) {
+    return {
+      error: "invalid_pagination",
+      message: "limit must be a positive integer and offset must be a non-negative integer",
+    };
+  }
+  return { limit, offset };
+}
