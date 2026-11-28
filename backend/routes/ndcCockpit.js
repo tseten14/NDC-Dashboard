@@ -46,17 +46,35 @@ router.get("/indicators/panel", async (req, res) => {
   }
 });
 
-router.get("/data-sources/undata", async (_req, res) => {
-  if (isMockMode()) return res.json({ status: "unavailable", series: [], checkedAt: new Date().toISOString(), data_source: "offline fixture" });
-  const connection = await unDataCommons.getIndicators();
-  res.setHeader("Cache-Control", "private, max-age=60");
-  return res.json(connection);
+router.get("/data-sources/undata", async (req, res) => {
+  try {
+    if (isMockMode()) {
+      return res.json({
+        status: "unavailable",
+        series: [],
+        checkedAt: new Date().toISOString(),
+        data_source: "offline fixture",
+      });
+    }
+    const connection = await unDataCommons.getIndicators();
+    res.setHeader("Cache-Control", "private, max-age=60");
+    return res.json(connection);
+  } catch (err) {
+    return sendServerError(req, res, err, "undata_failed", { status: 502 });
+  }
 });
+
+function parseOptionalCatalogId(raw, fieldName) {
+  if (raw == null || raw === "") return { value: null };
+  if (typeof raw !== "string") return { error: `invalid_${fieldName}` };
+  return { value: raw };
+}
 
 router.get("/catalog/activities", async (req, res) => {
   try {
-    const { targetId } = req.query;
-    const rows = await getCatalogActivities(targetId || null);
+    const targetId = parseOptionalCatalogId(req.query.targetId, "targetId");
+    if (targetId.error) return res.status(400).json({ error: targetId.error });
+    const rows = await getCatalogActivities(targetId.value);
     return res.json({ activities: rows, data_source: "bundled catalog" });
   } catch (err) {
     return sendServerError(req, res, err, "catalog_activities_failed");
@@ -65,8 +83,11 @@ router.get("/catalog/activities", async (req, res) => {
 
 router.get("/catalog/mitigation-options", async (req, res) => {
   try {
-    const { targetId, sectorId } = req.query;
-    const rows = await getCatalogMitigation(targetId || null, sectorId || null);
+    const targetId = parseOptionalCatalogId(req.query.targetId, "targetId");
+    if (targetId.error) return res.status(400).json({ error: targetId.error });
+    const sectorId = parseOptionalCatalogId(req.query.sectorId, "sectorId");
+    if (sectorId.error) return res.status(400).json({ error: sectorId.error });
+    const rows = await getCatalogMitigation(targetId.value, sectorId.value);
     return res.json({ options: rows, data_source: "bundled catalog" });
   } catch (err) {
     return sendServerError(req, res, err, "catalog_mitigation_options_failed");

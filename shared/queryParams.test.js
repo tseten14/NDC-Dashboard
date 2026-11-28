@@ -9,6 +9,7 @@ import {
   parseOptionalInventoryYear,
   parseInventoryRange,
   parsePositiveInt,
+  parseLimitOffset,
 } from "./queryParams.js";
 
 describe("parseInventoryYear", () => {
@@ -56,5 +57,19 @@ describe("parsePositiveInt", () => {
   it("returns null for invalid values", () => {
     expect(parsePositiveInt("x", 25)).toBeNull();
     expect(parsePositiveInt("-1", 25)).toBeNull();
+  });
+
+  it("allows zero for offset-style pagination", () => {
+    expect(parsePositiveInt("0", 25)).toBe(0);
+  });
+});
+
+describe("parseLimitOffset", () => {
+  it("rejects zero limit", () => {
+    expect(parseLimitOffset({ limit: "0" }).error).toBe("invalid_pagination");
+  });
+
+  it("accepts default limit and zero offset", () => {
+    expect(parseLimitOffset({})).toEqual({ limit: 25, offset: 0 });
   });
 });

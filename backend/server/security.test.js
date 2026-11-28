@@ -329,6 +329,12 @@ describe("input validation", () => {
     expect(res.status).toBe(200);
   });
 
+  it("rejects duplicated catalog filter query params", async () => {
+    const res = await fetch(`${baseUrl}/api/v1/catalog/activities?targetId=t1&targetId=t2`);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: "invalid_targetId" });
+  });
+
   it("rejects a body that is not valid JSON", async () => {
     const res = await fetch(`${baseUrl}/api/v1/dashboard/analyze`, {
       method: "POST",
