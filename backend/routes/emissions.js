@@ -15,6 +15,7 @@ import {
   progressFromTimeseries,
   getProvenancePayload,
 } from "../services/emissionsData.js";
+import { getMissingSlugsForSectorYear } from "../services/climateTraceTimeseries.js";
 import { defaultInventoryRange, latestInventoryYear, TRACE_RELEASE } from "../../config/climateTrace.js";
 import {
   parseInventoryRange,
@@ -62,9 +63,13 @@ function resolveSector(raw) {
 
 function parseRange(query, gadmId = UGANDA_NATIONAL_GADM) {
   const { since, to } = defaultInventoryRange();
-  const minYear =
-    gadmId !== UGANDA_NATIONAL_GADM ? SUBNATIONAL_INVENTORY_YEAR_MIN : since;
-  return parseInventoryRange(query, { defaultSince: minYear, defaultTo: to });
+  const isDistrict = gadmId !== UGANDA_NATIONAL_GADM;
+  const minYear = isDistrict ? SUBNATIONAL_INVENTORY_YEAR_MIN : since;
+  return parseInventoryRange(query, {
+    defaultSince: minYear,
+    defaultTo: to,
+    ...(isDistrict ? { minYear: SUBNATIONAL_INVENTORY_YEAR_MIN } : {}),
+  });
 }
 
 function parseYearQuery(query, gadmId = UGANDA_NATIONAL_GADM) {
@@ -344,12 +349,19 @@ router.get("/emissions/progress", async (req, res) => {
     if (range.error) return res.status(400).json({ error: range.error });
     const isDistrict = geo.gadmId !== UGANDA_NATIONAL_GADM;
 
+    const refYear = Math.min(range.to, latestInventoryYear());
     const series = await getTimeseries(sector, range.since, range.to, geo.gadmId);
     const progress = progressFromTimeseries(series, sector);
     const latest = series.length
       ? [...series].reverse().find((p) => p.value != null) ?? null
       : null;
     const target = NDC_TARGETS[sector];
+    const missingSlugs = isDistrict
+      ? []
+      : await getMissingSlugsForSectorYear(sector, refYear, geo.gadmId);
+    const incompleteTrace = missingSlugs.length > 0;
+    const progressBlocked =
+      isDistrict || latest?.year !== refYear || incompleteTrace;
 
     return res.json({
       sector,
@@ -362,9 +374,13 @@ router.get("/emissions/progress", async (req, res) => {
       target_value: target.target,
       latest_year: latest?.year ?? null,
       latest_value: latest?.value != null ? +latest.value : null,
-      progress_comparable: !isDistrict && target.progress_comparable !== false && latest?.year === range.to,
-      progress_pct: isDistrict || latest?.year !== range.to ? null : progress?.progress_pct ?? null,
-      status: isDistrict || latest?.year !== range.to ? "unknown" : progress?.status ?? "unknown",
+      progress_comparable:
+        !isDistrict &&
+        target.progress_comparable !== false &&
+        latest?.year === refYear &&
+        !incompleteTrace,
+      progress_pct: progressBlocked ? null : progress?.progress_pct ?? null,
+      status: progressBlocked ? "unknown" : progress?.status ?? "unknown",
       progress_method: progress?.progress_method ?? null,
       bau_2030: target.bau_2030 ?? null,
       data_source: "Climate TRACE",
@@ -372,6 +388,7 @@ router.get("/emissions/progress", async (req, res) => {
       gadm_id: geo.gadmId,
       district_name: geo.districtName,
       target_scope: "national",
+      missing_slugs: missingSlugs,
     });
   } catch (err) {
     return sendServerError(req, res, err, "emissions_progress_failed");

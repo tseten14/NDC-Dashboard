@@ -42,6 +42,14 @@ describe("parseInventoryRange", () => {
   it("rejects invalid since", () => {
     expect(parseInventoryRange({ since: "abc" }).error).toMatch(/integer/);
   });
+
+  it("rejects district inventory years before 2021", () => {
+    const r = parseInventoryRange(
+      { since: "2018", to: "2025" },
+      { minYear: 2021, defaultSince: 2021, defaultTo: 2025, maxYear: 2025 },
+    );
+    expect(r.error).toMatch(/between/);
+  });
 });
 
 describe("parsePositiveInt", () => {
