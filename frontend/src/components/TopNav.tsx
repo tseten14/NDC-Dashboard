@@ -69,7 +69,7 @@ export function TopNav() {
       </a>
       <div className="mx-auto flex min-h-16 max-w-[90rem] items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
         <NavLink to="/" end activeClassName="" aria-label="NDC Data Explorer home" className="flex min-w-0 items-center rounded-sm text-foreground underline-offset-4">
-          <span className="font-display text-lg font-medium tracking-tight">NDC Data Explorer</span>
+          <span className="text-base font-bold sm:text-lg">NDC Data Explorer</span>
         </NavLink>
         <div className="hidden items-center gap-4 md:flex">
           <Button variant="outline" size="sm" onClick={changeCountry} className="gap-2" aria-label="Change country">

@@ -19,6 +19,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TopNav } from "@/components/TopNav";
 import { Footer } from "@/components/Footer";
+import { AmbientBackground } from "@/components/AmbientBackground";
 import { cn } from "@/lib/utils";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { useAppState, AppStateContext } from "@/hooks/use-app-state";
@@ -157,6 +158,7 @@ function ProtectedShell() {
     <AppStateContext.Provider value={state}>
       <CockpitProvider>
           <div data-app-shell className="h-dvh flex flex-col w-full relative bg-background">
+            <AmbientBackground />
             <TopNav />
             <main ref={mainRef} id="main-content" tabIndex={-1} className="flex-1 min-h-0 min-w-0 overflow-auto relative z-10 outline-none">
                 <ErrorBoundary key={location.pathname} label="Page">
