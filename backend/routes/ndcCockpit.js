@@ -46,11 +46,22 @@ router.get("/indicators/panel", async (req, res) => {
   }
 });
 
-router.get("/data-sources/undata", async (_req, res) => {
-  if (isMockMode()) return res.json({ status: "unavailable", series: [], checkedAt: new Date().toISOString(), data_source: "offline fixture" });
-  const connection = await unDataCommons.getIndicators();
-  res.setHeader("Cache-Control", "private, max-age=60");
-  return res.json(connection);
+router.get("/data-sources/undata", async (req, res) => {
+  try {
+    if (isMockMode()) {
+      return res.json({
+        status: "unavailable",
+        series: [],
+        checkedAt: new Date().toISOString(),
+        data_source: "offline fixture",
+      });
+    }
+    const connection = await unDataCommons.getIndicators();
+    res.setHeader("Cache-Control", "private, max-age=60");
+    return res.json(connection);
+  } catch (err) {
+    return sendServerError(req, res, err, "undata_failed");
+  }
 });
 
 router.get("/catalog/activities", async (req, res) => {

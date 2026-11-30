@@ -23,6 +23,23 @@ afterAll(async () => {
 });
 
 describe("production data boundaries", () => {
+  it("rejects district timeseries ranges that start before subnational coverage (2021)", async () => {
+    const response = await fetch(
+      `${base}/v1/emissions/timeseries?sector=energy&gadm_id=UGA.16_1&since=2018&to=2025`,
+    );
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body.error).toMatch(/between/);
+  });
+
+  it("rejects repeated geography query parameters", async () => {
+    const response = await fetch(
+      `${base}/v1/emissions/timeseries?sector=energy&district=Kampala&district=Arua&since=2021&to=2025`,
+    );
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toMatch(/single string/);
+  });
+
   it("cannot expose a mock feed even if the deployment requests mock mode", async () => {
     expect((await (await fetch(`${base}/v1/health`)).json()).mock_mode).toBe(false);
     for (const path of ["emissions/summary", "emissions/timeseries?sector=energy", "provenance"]) {

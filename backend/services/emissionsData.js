@@ -223,7 +223,11 @@ export async function getEmissionsDashboard(since, to, options = {}) {
 
       progress[sector] = {
         sector,
-        progress_comparable: !isDistrict && t.progress_comparable !== false && latest?.year === refYear,
+        progress_comparable:
+          !isDistrict &&
+          t.progress_comparable !== false &&
+          latest?.year === refYear &&
+          missingSlugs.length === 0,
         unit: "MtCO2e",
         label: t.label,
         condition: t.condition,
