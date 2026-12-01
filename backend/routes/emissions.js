@@ -30,6 +30,7 @@ import { classificationMapping } from "../../config/classificationMappings.js";
 import { getTranslatorSources, TRACE_PROVIDER, TRANSLATOR_YEARS, DEFAULT_TRANSLATOR_YEAR } from "../services/translator/climateTrace.js";
 import { BOUNDARY_PROVENANCE } from "../services/translator/geometry.js";
 import { getSectorPredictions } from "../services/predictionEngine.js";
+import { getMissingSlugsForSectorYear } from "../services/climateTraceTimeseries.js";
 import { NDC_TARGETS } from "../../config/ndcTargets.js";
 import {
   UGANDA_NATIONAL_GADM,
@@ -81,6 +82,12 @@ function parseYearQuery(query, gadmId = UGANDA_NATIONAL_GADM) {
  */
 function resolveGeography(query) {
   const raw = query.gadm_id ?? query.district ?? query.geography;
+  if (raw != null && raw !== "" && typeof raw !== "string") {
+    return {
+      error: "gadm_id, district, and geography must be a single string value",
+      status: 400,
+    };
+  }
   if (raw == null || raw === "" || raw === "national" || raw === UGANDA_NATIONAL_GADM) {
     return { gadmId: UGANDA_NATIONAL_GADM, districtName: null };
   }
@@ -344,12 +351,16 @@ router.get("/emissions/progress", async (req, res) => {
     if (range.error) return res.status(400).json({ error: range.error });
     const isDistrict = geo.gadmId !== UGANDA_NATIONAL_GADM;
 
+    const refYear = Math.min(range.to, latestInventoryYear());
     const series = await getTimeseries(sector, range.since, range.to, geo.gadmId);
     const progress = progressFromTimeseries(series, sector);
     const latest = series.length
       ? [...series].reverse().find((p) => p.value != null) ?? null
       : null;
     const target = NDC_TARGETS[sector];
+    const missingSlugs = await getMissingSlugsForSectorYear(sector, refYear, geo.gadmId);
+    const progressBlocked =
+      isDistrict || latest?.year !== refYear || missingSlugs.length > 0;
 
     return res.json({
       sector,
@@ -362,11 +373,16 @@ router.get("/emissions/progress", async (req, res) => {
       target_value: target.target,
       latest_year: latest?.year ?? null,
       latest_value: latest?.value != null ? +latest.value : null,
-      progress_comparable: !isDistrict && target.progress_comparable !== false && latest?.year === range.to,
-      progress_pct: isDistrict || latest?.year !== range.to ? null : progress?.progress_pct ?? null,
-      status: isDistrict || latest?.year !== range.to ? "unknown" : progress?.status ?? "unknown",
+      progress_comparable:
+        !isDistrict &&
+        target.progress_comparable !== false &&
+        latest?.year === refYear &&
+        missingSlugs.length === 0,
+      progress_pct: progressBlocked ? null : progress?.progress_pct ?? null,
+      status: progressBlocked ? "unknown" : progress?.status ?? "unknown",
       progress_method: progress?.progress_method ?? null,
       bau_2030: target.bau_2030 ?? null,
+      missing_slugs: missingSlugs,
       data_source: "Climate TRACE",
       geography: isDistrict ? "district" : "national",
       gadm_id: geo.gadmId,
