@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ALL_TRACE_SLUGS } from "../../config/ndcTargets.js";
 import { fetchLocationEmissions, fetchSectorEmissionsForYear } from "../../config/climateTrace.js";
 import { clearClimateTraceCache, getUiSectorTimeseries } from "./climateTraceTimeseries.js";
-import { getEmissionsDashboard, getProvenancePayload, traceYoYPct } from "./emissionsData.js";
+import { getEmissionsDashboard, getEmissionsProgress, getProvenancePayload, traceYoYPct } from "./emissionsData.js";
 
 function response(body) { return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } }); }
 function aggregate(overrides = {}) {
@@ -73,6 +73,19 @@ describe("dashboard accuracy through the production service", () => {
     vi.stubGlobal("fetch", vi.fn(async () => response({ totals: { summaries: [{ gas: "co2", emissionsQuantity: 123 }] } })));
     await expect(fetchLocationEmissions(2025)).rejects.toThrow("wrong gas");
     await expect(fetchSectorEmissionsForYear(2025, "power")).rejects.toThrow("wrong gas");
+  });
+
+  it("GET /emissions/progress payload matches dashboard progress for the same sector", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => response(aggregate())));
+    const since = 2015;
+    const to = 2025;
+    const d = await getEmissionsDashboard(since, to);
+    const route = await getEmissionsProgress("energy", since, to);
+    expect(route.missing_slugs).toEqual(d.progress.energy.missing_slugs);
+    expect(route.progress_pct).toBe(d.progress.energy.progress_pct);
+    expect(route.progress_comparable).toBe(d.progress.energy.progress_comparable);
+    expect(route.status).toBe(d.progress.energy.status);
+    expect(route.methodology).toBe(d.progress.energy.methodology);
   });
 
   it("only labels adjacent positive-baseline years as year-on-year percentages", () => {
