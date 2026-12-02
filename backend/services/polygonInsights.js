@@ -52,14 +52,19 @@ export async function getPolygonInsights({ geometry, year, sectors, selectionKin
   const sources = filterSources(selected);
   const summary = summarizeSources(sources);
   const yearly = new Map([[year, { dataset: selected, sources }]]);
-  const queue = TRANSLATOR_YEARS.filter((value) => value !== year);
+  const otherYears = TRANSLATOR_YEARS.filter((value) => value !== year);
+  let cursor = 0;
   await Promise.all([0, 1].map(async () => {
-    while (queue.length) {
-      const nextYear = queue.shift();
+    while (true) {
+      const i = cursor++;
+      if (i >= otherYears.length) break;
+      const nextYear = otherYears[i];
       try {
         const dataset = await loadSources(nextYear);
         yearly.set(nextYear, { dataset, sources: filterSources(dataset) });
-      } catch { yearly.set(nextYear, null); }
+      } catch {
+        yearly.set(nextYear, null);
+      }
     }
   }));
   const trend = TRANSLATOR_YEARS.map((value) => {
