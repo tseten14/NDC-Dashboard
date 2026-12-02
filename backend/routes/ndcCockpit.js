@@ -39,18 +39,24 @@ router.get("/indicators/panel", async (req, res) => {
     const { since, to } = range;
     const targets = isMockMode() ? await getIndicatorPanel(since, to) : (await getConnectedIndicatorPanel(since, to)).targets;
     const payload = { since, to, targets, data_source: isMockMode() ? "bundled catalog" : "UNData Commons MCP and sourced national reports" };
-    safeParseOrLog(indicatorPanelResponseSchema, payload, "indicators.panel");
+    if (!safeParseOrLog(indicatorPanelResponseSchema, payload, "indicators.panel").ok) {
+      throw new Error("Invalid indicator panel payload");
+    }
     return res.json(payload);
   } catch (err) {
     return sendServerError(req, res, err, "indicators_panel_failed");
   }
 });
 
-router.get("/data-sources/undata", async (_req, res) => {
-  if (isMockMode()) return res.json({ status: "unavailable", series: [], checkedAt: new Date().toISOString(), data_source: "offline fixture" });
-  const connection = await unDataCommons.getIndicators();
-  res.setHeader("Cache-Control", "private, max-age=60");
-  return res.json(connection);
+router.get("/data-sources/undata", async (req, res) => {
+  try {
+    if (isMockMode()) return res.json({ status: "unavailable", series: [], checkedAt: new Date().toISOString(), data_source: "offline fixture" });
+    const connection = await unDataCommons.getIndicators();
+    res.setHeader("Cache-Control", "private, max-age=60");
+    return res.json(connection);
+  } catch (err) {
+    return sendServerError(req, res, err, "undata_failed");
+  }
 });
 
 router.get("/catalog/activities", async (req, res) => {
