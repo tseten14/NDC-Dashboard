@@ -15,7 +15,7 @@
  */
 import express from "express";
 import { sendClientError, sendServerError } from "../server/errors.js";
-import { safeParseOrLog } from "../../shared/validate.js";
+import { assertValidPayload } from "../../shared/validate.js";
 import {
   forecastRequestSchema,
   forecastResponseSchema,
@@ -43,8 +43,8 @@ router.get("/policy-cases/:id", (req, res) => {
   try {
     const c = getPolicyCaseById(req.params.id);
     if (!c) return sendClientError(res, 404, "case_not_found");
-    safeParseOrLog(policyCaseSchema, c, "policyCase.detail");
-    return res.json({ case: c, data_source: "bundled KCI corpus" });
+    const validatedCase = assertValidPayload(policyCaseSchema, c, "policyCase.detail");
+    return res.json({ case: validatedCase, data_source: "bundled KCI corpus" });
   } catch (err) {
     return sendServerError(req, res, err, "policy_case_get_failed");
   }
@@ -67,8 +67,7 @@ router.post("/policy-impact/forecast", (req, res) => {
       return sendClientError(res, 503, "verified_evidence_unavailable", "No policy cases with verified quantitative evidence are available. A forecast cannot be produced.");
     }
     const result = runPolicyImpactForecast(cases, parsed.data);
-    safeParseOrLog(forecastResponseSchema, result, "policyImpact.forecast");
-    return res.json(result);
+    return res.json(assertValidPayload(forecastResponseSchema, result, "policyImpact.forecast"));
   } catch (err) {
     return sendServerError(req, res, err, "policy_impact_forecast_failed");
   }
