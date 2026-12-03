@@ -26,3 +26,17 @@ export function safeParseOrLog(schema, data, label) {
   });
   return { ok: false, data: null, error: result.error };
 }
+
+/**
+ * Fail closed when an outbound API payload does not match its contract.
+ * @template T
+ * @param {import('zod').ZodType<T>} schema
+ * @param {unknown} data
+ * @param {string} label
+ * @returns {T}
+ */
+export function assertValidPayload(schema, data, label) {
+  const parsed = safeParseOrLog(schema, data, label);
+  if (!parsed.ok) throw new Error(`Invalid ${label} payload`);
+  return parsed.data;
+}
