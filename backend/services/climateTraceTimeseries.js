@@ -36,26 +36,29 @@ async function snapshot(year, gadmId) {
   const cached = snapshots.get(key);
   recordCacheAccess({ hit: cached !== undefined });
   if (cached !== undefined) return cached;
-  if (pending.has(key)) return pending.get(key);
-  const promise = withSlot(async () => {
-    const started = Date.now();
-    try {
-      const row = await fetchLocationEmissions(year, gadmId);
-      snapshots.set(key, row, row.total_tonnes == null || ALL_TRACE_SLUGS.some((slug) => row.by_sector[slug] == null) ? 60 : 3600);
-      logSlugFetch({ slug: "__ALL__", year, gadm_id: gadmId, status: "success", duration_ms: Date.now() - started });
-      return row;
-    } catch (error) {
-      // Short failure cache prevents upstream retry storms; never cache a
-      // derived sector series for longer than its missing source snapshot.
-      snapshots.set(key, null, 60);
-      logSlugFetch({ slug: "__ALL__", year, gadm_id: gadmId, status: "failure", duration_ms: Date.now() - started, error: error.message });
-      return null;
-    } finally {
-      setRegisteredCacheSize(snapshots.keys().length);
-    }
-  }).finally(() => pending.delete(key));
-  pending.set(key, promise);
-  return promise;
+  if (!pending.has(key)) {
+    pending.set(
+      key,
+      withSlot(async () => {
+        const started = Date.now();
+        try {
+          const row = await fetchLocationEmissions(year, gadmId);
+          snapshots.set(key, row, row.total_tonnes == null || ALL_TRACE_SLUGS.some((slug) => row.by_sector[slug] == null) ? 60 : 3600);
+          logSlugFetch({ slug: "__ALL__", year, gadm_id: gadmId, status: "success", duration_ms: Date.now() - started });
+          return row;
+        } catch (error) {
+          // Short failure cache prevents upstream retry storms; never cache a
+          // derived sector series for longer than its missing source snapshot.
+          snapshots.set(key, null, 60);
+          logSlugFetch({ slug: "__ALL__", year, gadm_id: gadmId, status: "failure", duration_ms: Date.now() - started, error: error.message });
+          return null;
+        } finally {
+          setRegisteredCacheSize(snapshots.keys().length);
+        }
+      }).finally(() => pending.delete(key)),
+    );
+  }
+  return pending.get(key);
 }
 
 export async function warmSlugYears(since, to, gadmId = UGANDA_NATIONAL_GADM) {
