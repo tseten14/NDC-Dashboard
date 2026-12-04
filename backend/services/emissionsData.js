@@ -44,7 +44,7 @@ import {
   getLocationTimeseries,
 } from "./climateTraceTimeseries.js";
 import { computeSectorProgress } from "../../shared/progress.js";
-import { safeParseOrLog } from "../../shared/validate.js";
+import { assertValidPayload } from "../../shared/validate.js";
 import { emissionsDashboardSchema } from "../../shared/schemas/emissionsDashboard.schema.js";
 import { logReconciliationDelta } from "../server/logger.js";
 import { roundMtco2e } from "../../shared/emissionsUnits.js";
@@ -87,7 +87,7 @@ export function traceYoYPct(series, latestYear, latestValue) {
  * Timeseries from Climate TRACE v7 (cached); null for missing years — no interpolation.
  */
 export async function getTimeseries(sector, since, to, gadmId = UGANDA_NATIONAL_GADM) {
-  if (!NDC_TARGETS[sector]) {
+  if (!Object.prototype.hasOwnProperty.call(NDC_TARGETS, sector)) {
     throw new Error(`Unknown sector: ${sector}. Valid: ${SECTOR_KEYS.join(", ")}`);
   }
   const range = defaultInventoryRange();
@@ -105,6 +105,58 @@ export function computeProgress(latestValue, sector, latestYear = null) {
 export function progressFromTimeseries(series, sector) {
   const latest = latestFromSeries(series);
   return computeProgress(latest?.value ?? null, sector, latest?.year ?? null);
+}
+
+/** Single-sector progress payload (matches dashboard progress[sector] and GET /emissions/progress). */
+export async function getEmissionsProgress(sector, since, to, { gadmId = UGANDA_NATIONAL_GADM, districtName = null } = {}) {
+  if (!Object.prototype.hasOwnProperty.call(NDC_TARGETS, sector)) {
+    throw new Error(`Unknown sector: ${sector}. Valid: ${SECTOR_KEYS.join(", ")}`);
+  }
+  const isDistrict = gadmId !== UGANDA_NATIONAL_GADM;
+  const range = defaultInventoryRange();
+  const toY = Math.min(to ?? range.to, latestInventoryYear());
+  const refYear = Math.min(toY, latestInventoryYear());
+  const series = await getTimeseries(sector, since, toY, gadmId);
+  const latest = latestFromSeries(series);
+  const t = NDC_TARGETS[sector];
+  const prog = computeProgress(latest?.value ?? null, sector, latest?.year ?? null);
+  const missingSlugs = await getMissingSlugsForSectorYear(sector, refYear, gadmId);
+  const progressPct =
+    isDistrict || latest?.year !== refYear || missingSlugs.length ? null : prog?.progress_pct ?? null;
+  const progressStatus = progressPct == null ? "unknown" : prog?.status ?? "unknown";
+  const trace_yoy_pct = traceYoYPct(series, latest?.year ?? null, latest?.value ?? null);
+
+  return {
+    sector,
+    unit: "MtCO2e",
+    label: t.label,
+    condition: t.condition,
+    baseline_year: t.baseline_year,
+    baseline_value: t.baseline,
+    target_year: t.target_year,
+    target_value: t.target,
+    latest_year: latest?.year ?? null,
+    latest_value: latest?.value ?? null,
+    progress_comparable: !isDistrict && t.progress_comparable !== false && latest?.year === refYear,
+    progress_pct: progressPct,
+    status: progressStatus,
+    progress_method: prog?.progress_method ?? null,
+    methodology:
+      prog?.progress_method === "bau_cap" ? "ndc_bau_cap_vs_trace_observed" : "ndc_baseline_vs_trace_observed",
+    bau_2030: t.bau_2030 ?? null,
+    scope_note: SECTOR_SCOPE_NOTES[sector] ?? null,
+    trace_yoy_pct,
+    baseline_vs_trace_delta_mt:
+      !isDistrict && latest?.value != null && t.baseline != null
+        ? +(latest.value - t.baseline).toFixed(2)
+        : null,
+    missing_slugs: missingSlugs,
+    data_source: "Climate TRACE",
+    geography: isDistrict ? "district" : "national",
+    gadm_id: gadmId,
+    district_name: districtName,
+    target_scope: "national",
+  };
 }
 
 async function buildReconciliation(refYear) {
@@ -335,7 +387,7 @@ export async function getEmissionsDashboard(since, to, options = {}) {
     },
   };
 
-  if (!safeParseOrLog(emissionsDashboardSchema, payload, "emissions.dashboard").ok) throw new Error("Invalid dashboard payload");
+  assertValidPayload(emissionsDashboardSchema, payload, "emissions.dashboard");
   return payload;
 }
 
