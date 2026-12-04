@@ -44,7 +44,7 @@ import {
   getLocationTimeseries,
 } from "./climateTraceTimeseries.js";
 import { computeSectorProgress } from "../../shared/progress.js";
-import { safeParseOrLog } from "../../shared/validate.js";
+import { assertValidPayload } from "../../shared/validate.js";
 import { emissionsDashboardSchema } from "../../shared/schemas/emissionsDashboard.schema.js";
 import { logReconciliationDelta } from "../server/logger.js";
 import { roundMtco2e } from "../../shared/emissionsUnits.js";
@@ -387,7 +387,7 @@ export async function getEmissionsDashboard(since, to, options = {}) {
     },
   };
 
-  if (!safeParseOrLog(emissionsDashboardSchema, payload, "emissions.dashboard").ok) throw new Error("Invalid dashboard payload");
+  assertValidPayload(emissionsDashboardSchema, payload, "emissions.dashboard");
   return payload;
 }
 
