@@ -97,6 +97,7 @@ export async function getTimeseries(sector, since, to, gadmId = UGANDA_NATIONAL_
 }
 
 export function computeProgress(latestValue, sector, latestYear = null) {
+  if (!Object.prototype.hasOwnProperty.call(NDC_TARGETS, sector)) return null;
   const t = NDC_TARGETS[sector];
   if (!t) return null;
   return computeSectorProgress(latestValue, t, latestYear);
