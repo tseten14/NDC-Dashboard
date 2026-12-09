@@ -29,7 +29,14 @@ export function summarizeSources(sources) {
 }
 
 export async function getPolygonInsights({ geometry, year, sectors, selectionKind = "custom", districtId }, loadSources = getTranslatorSources) {
-  if (!TRANSLATOR_YEARS.includes(year)) return { error: "unsupported_year" };
+  const yearNum =
+    typeof year === "string" && /^\d{4}$/.test(year)
+      ? Number(year)
+      : year;
+  if (typeof yearNum !== "number" || !Number.isInteger(yearNum) || !TRANSLATOR_YEARS.includes(yearNum)) {
+    return { error: "unsupported_year" };
+  }
+  year = yearNum;
   if (!["custom", "district"].includes(selectionKind)) return { error: "invalid_selection_kind" };
   if (sectors !== undefined && (!Array.isArray(sectors) || sectors.length > 50 || sectors.some((sector) => typeof sector !== "string" || !/^[a-z][a-z0-9-]{0,99}$/.test(sector)))) return { error: "invalid_sectors" };
   let validation;
@@ -52,14 +59,19 @@ export async function getPolygonInsights({ geometry, year, sectors, selectionKin
   const sources = filterSources(selected);
   const summary = summarizeSources(sources);
   const yearly = new Map([[year, { dataset: selected, sources }]]);
-  const queue = TRANSLATOR_YEARS.filter((value) => value !== year);
+  const otherYears = TRANSLATOR_YEARS.filter((value) => value !== year);
+  let cursor = 0;
   await Promise.all([0, 1].map(async () => {
-    while (queue.length) {
-      const nextYear = queue.shift();
+    while (true) {
+      const i = cursor++;
+      if (i >= otherYears.length) break;
+      const nextYear = otherYears[i];
       try {
         const dataset = await loadSources(nextYear);
         yearly.set(nextYear, { dataset, sources: filterSources(dataset) });
-      } catch { yearly.set(nextYear, null); }
+      } catch {
+        yearly.set(nextYear, null);
+      }
     }
   }));
   const trend = TRANSLATOR_YEARS.map((value) => {
