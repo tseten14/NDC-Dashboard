@@ -4,7 +4,7 @@ Draft prepared 24 September 2026. These notes are separate from the manuscript a
 
 ## Positioning
 
-The draft follows the agreed institutional argument: the UN could mediate accountable use of LLMs for national climate-policy work, with the Uganda NDC Data Explorer as the concrete case. It is written toward an npj Climate Action Perspective, with a roughly 3,000-word main text and an abstract of no more than 70 words. It is a working manuscript, not a completed empirical effectiveness study or an official UN position.
+The draft follows the agreed institutional argument: the UN could mediate accountable use of LLMs for national climate-policy work, with the NDC Data Explorer as the concrete case. It is written toward an npj Climate Action Perspective, with a roughly 3,000-word main text and an abstract of no more than 70 words. It is a working manuscript, not a completed empirical effectiveness study or an official UN position.
 
 Current venue guidance: [npj Climate Action content types](https://www.nature.com/npjclimataction/content-types). The previous outline verified the Perspective limits; the page was intermittently unavailable during draft preparation. Check the current guidance before submission. A longer translational version could target [Data & Policy](https://www.cambridge.org/core/journals/data-and-policy/information/author-instructions).
 

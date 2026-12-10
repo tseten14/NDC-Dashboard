@@ -1,6 +1,6 @@
 # NDC Data Explorer paper draft
 
-NeurIPS 2026-style draft describing the Uganda NDC Data Explorer.
+NeurIPS 2026-style draft describing the NDC Data Explorer.
 
 ## Compile
 

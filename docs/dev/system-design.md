@@ -1,4 +1,4 @@
-# System design — Uganda NDC Data Explorer
+# System design — NDC Data Explorer
 
 End-to-end architecture and workflows for the application. For file-level layout see [architecture.md](./architecture.md). For deployment see [deploy.md](./deploy.md).
 

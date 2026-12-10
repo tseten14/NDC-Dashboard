@@ -43,7 +43,7 @@ export function ControlBar({
     <header className="sticky top-0 z-20 bg-card/95 backdrop-blur border-b border-border">
       {/* Title row */}
       <div className="px-4 py-2 border-b border-border bg-primary text-primary-foreground">
-        <h1 className="text-base font-bold tracking-tight">🇺🇬 NDC Data Explorer – Uganda</h1>
+        <h1 className="text-base font-bold tracking-tight">NDC Data Explorer</h1>
       </div>
 
       {/* Controls row */}

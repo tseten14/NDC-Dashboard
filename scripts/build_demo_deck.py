@@ -100,7 +100,7 @@ def add_footer(slide, num):
     add_rect(slide, Inches(0), FOOTER_TOP, SLIDE_W, FOOTER_H, DARK)
     styled_textbox(
         slide, MARGIN_L, FOOTER_TOP + Inches(0.06), Inches(7.5), Inches(0.28),
-        "Uganda NDC Data Explorer  ·  Demo 17 June 2026  ·  Data: Climate TRACE API v7",
+        "NDC Data Explorer  ·  Demo 17 June 2026  ·  Data: Climate TRACE API v7",
         size=8, color=SUBTITLE,
     )
     styled_textbox(
@@ -848,7 +848,7 @@ def build():
     add_rect(s, Inches(0), Inches(0), SLIDE_W, SLIDE_H, DARK)
     add_rect(s, Inches(0), Inches(4.05), SLIDE_W, Inches(1.575), ACCENT)
     styled_textbox(s, MARGIN_L, Inches(1.35), CONTENT_W, Inches(0.7),
-                   "Uganda NDC Data Explorer", size=32, bold=True, color=WHITE)
+                   "NDC Data Explorer", size=32, bold=True, color=WHITE)
     styled_textbox(s, MARGIN_L, Inches(2.05), CONTENT_W, Inches(0.45),
                    "Decision-support cockpit · powered by Climate TRACE API v7", size=14, color=SUBTITLE)
     styled_textbox(s, MARGIN_L, Inches(2.65), CONTENT_W, Inches(0.55),

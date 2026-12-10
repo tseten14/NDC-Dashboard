@@ -1,6 +1,6 @@
 # Codebase guide
 
-This is the maintained entry point for people who need to understand, run, review, or change the Uganda NDC Data Explorer. It explains the code that is active today, the evidence boundaries around its data, and the checks that protect those boundaries.
+This is the maintained entry point for people who need to understand, run, review, or change the NDC Data Explorer. It explains the code that is active today, the evidence boundaries around its data, and the checks that protect those boundaries.
 
 ## 1. What the application does
 

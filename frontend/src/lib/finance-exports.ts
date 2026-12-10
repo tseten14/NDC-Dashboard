@@ -86,7 +86,7 @@ export async function exportInvestmentNoteFromIndicator(ind: Indicator) {
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p); doc.setFont("helvetica", "italic"); doc.setFontSize(7); doc.setTextColor(140, 140, 140);
-    doc.text(`Uganda NDC Data Explorer · Investment Note · ${ind.id} · p. ${p}/${pages}`, margin, doc.internal.pageSize.getHeight() - 18);
+    doc.text(`NDC Data Explorer · Investment Note · ${ind.id} · p. ${p}/${pages}`, margin, doc.internal.pageSize.getHeight() - 18);
   }
 
   const safe = ind.indicator_name.replace(/[^a-z0-9]+/gi, "_").slice(0, 60);
@@ -170,7 +170,7 @@ export function exportInvestmentMemoFromActivity(activity: Activity) {
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p); doc.setFont("helvetica", "italic"); doc.setFontSize(7); doc.setTextColor(140, 140, 140);
-    doc.text(`Uganda NDC Data Explorer · Investment Memo · ${activity.id} · p. ${p}/${pages}`, margin, doc.internal.pageSize.getHeight() - 18);
+    doc.text(`NDC Data Explorer · Investment Memo · ${activity.id} · p. ${p}/${pages}`, margin, doc.internal.pageSize.getHeight() - 18);
   }
 
   const safe = activity.title.replace(/[^a-z0-9]+/gi, "_").slice(0, 60);
@@ -185,7 +185,7 @@ export async function exportMinisterBrief(scope: Indicator[]) {
   let y = margin;
 
   doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.setTextColor(30, 60, 50);
-  doc.text("Minister Brief — Uganda NDC Data Explorer", margin, y); y += 18;
+  doc.text("Minister Brief — NDC Data Explorer", margin, y); y += 18;
   doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(110, 110, 110);
   doc.text(`Generated ${new Date().toLocaleDateString()} · One-page executive summary`, margin, y); y += 18;
   doc.setTextColor(0, 0, 0);
@@ -247,7 +247,7 @@ export async function exportMinisterBrief(scope: Indicator[]) {
 
   // Footer
   doc.setTextColor(140, 140, 140);
-  doc.text(`Uganda NDC Data Explorer · Minister one-pager · ${new Date().toISOString().slice(0,10)}`, margin, doc.internal.pageSize.getHeight() - 16);
+  doc.text(`NDC Data Explorer · Minister one-pager · ${new Date().toISOString().slice(0,10)}`, margin, doc.internal.pageSize.getHeight() - 16);
 
   doc.save(`Minister_Brief_${new Date().toISOString().slice(0,10)}.pdf`);
 }

@@ -457,7 +457,7 @@ export default function Documentation() {
         </section>
 
         <footer className="text-center text-[10px] text-muted-foreground border-t border-border pt-6">
-          Uganda NDC Data Explorer · Decision-support only · Not an official UN or government submission system
+          NDC Data Explorer · Decision-support only · Not an official UN or government submission system
         </footer>
           </TabsContent>
 

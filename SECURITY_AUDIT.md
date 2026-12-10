@@ -1,6 +1,6 @@
 # Security Audit Report
 
-**Application:** Uganda NDC Data Explorer  
+**Application:** NDC Data Explorer\
 **Audit date:** August 2026  
 **Scope:** Full codebase — frontend, backend, database, deployment, dependencies, git history  
 **Method:** Architecture mapping, manual code review, automated tests, live endpoint probing, build-output secret scanning, `npm audit`

@@ -127,7 +127,7 @@ export function ConnectionsIngest() {
             <pre className="text-[9px] bg-muted/50 border border-border rounded p-2 overflow-auto whitespace-pre-wrap leading-snug">
 {`openapi: 3.0.3
 info:
-  title: Uganda NDC Data Explorer — Ingestion API (stub)
+  title: NDC Data Explorer — Ingestion API (stub)
   version: 0.1.0
 servers: [ { url: https://api.ndc.gov.ug/v1 } ]
 paths:

@@ -130,7 +130,7 @@ async function startDevServers() {
 }
 
 async function main() {
-  console.log("\n══ Uganda NDC Data Explorer — dev:all ══\n");
+  console.log("\n══ NDC Data Explorer — dev:all ══\n");
 
   await ensureEnv();
   await ensurePythonPredictionDeps();

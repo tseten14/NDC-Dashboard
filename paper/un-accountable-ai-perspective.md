@@ -10,7 +10,7 @@ Perspective — working draft for discussion, 24 September 2026
 
 ## Abstract
 
-Large language models could help governments interpret climate evidence, but their usefulness depends on how evidence, authority, and accountability are organized. Drawing on the Uganda NDC Data Explorer, we propose a role for the United Nations as an intermediary connecting national institutions, climate-data providers, and AI developers. We describe a governed environment for evidence-based assistance, illustrate policy tasks using existing information, and identify evaluations needed to establish decision-making benefits.
+Large language models could help governments interpret climate evidence, but their usefulness depends on how evidence, authority, and accountability are organized. Drawing on the NDC Data Explorer, we propose a role for the United Nations as an intermediary connecting national institutions, climate-data providers, and AI developers. We describe a governed environment for evidence-based assistance, illustrate policy tasks using existing information, and identify evaluations needed to establish decision-making benefits.
 
 ## Making climate evidence usable
 
@@ -34,7 +34,7 @@ A credible arrangement must also make room for disagreement. An independent esti
 
 This framing extends the discussion from the quality of an individual answer to the organization of the evidence service around it. Williams and colleagues already connect trustworthy AI for climate services with user needs and institutional responsibilities [3]. Our particular focus is multilateral intermediation for national mitigation policy: how evidence from heterogeneous providers can be made usable while respecting NDC accounting and national authority. The UNFCCC setting provides a practical case through which to examine that proposal.
 
-## The Uganda NDC Data Explorer
+## The NDC Data Explorer
 
 The NDC Data Explorer brings official commitments, independent emissions estimates, policy documents, and language assistance into a shared workspace. It was developed during an internship with the UNFCCC secretariat, with Uganda selected in coordination with secretariat staff. The project has received approval for use in Uganda; the approving authority and scope of that authorization require specification in the final manuscript. This establishes an implementation context, while evidence of routine use and effects on decisions remains to be collected.
 
@@ -98,7 +98,7 @@ Longer-term policy impact is a further question. Better briefings may inform dec
 
 The transferable element of this approach is the arrangement connecting evidence, assistance, and responsibility. Other countries would require their own NDC interpretations, institutional roles, data assessments, and priorities. Shared infrastructure could provide provenance records, evaluation methods, and correction mechanisms, while national institutions determine acceptable uses. Maintaining that balance would be a substantive part of the work of intermediation.
 
-The Uganda NDC Data Explorer makes this institutional proposition concrete. It brings climate evidence and a constrained language interface into a setting where questions about sources, accounting, and authority have immediate practical consequences. Its experience shows why those questions must be addressed together in system design. Existing information is sufficient to examine whether the resulting analyses are accurate and useful; observing changes in policy and implementation will require further research.
+The NDC Data Explorer makes this institutional proposition concrete. It brings climate evidence and a constrained language interface into a setting where questions about sources, accounting, and authority have immediate practical consequences. Its experience shows why those questions must be addressed together in system design. Existing information is sufficient to examine whether the resulting analyses are accurate and useful; observing changes in policy and implementation will require further research.
 
 International institutions could contribute by making climate AI inspectable, contestable, and maintainable in national settings. The opportunity is to organize the expertise and accountability that allow governments to use emerging tools with informed judgment. The next step is to evaluate that proposition through the Uganda implementation, documenting both useful assistance and the circumstances in which human review, better data, or refusal remains essential.
 

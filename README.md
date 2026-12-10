@@ -44,8 +44,8 @@ docs/            Architecture, deploy, and user guides
 ## Quick start
 
 ```sh
-git clone <YOUR_GIT_URL>
-cd ndc-data-explorer-e051f914
+git clone <YOUR_GIT_URL> ndc-data-explorer
+cd ndc-data-explorer
 cp .env.example .env
 npm install
 npm run dev

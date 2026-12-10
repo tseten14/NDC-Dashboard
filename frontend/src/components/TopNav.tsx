@@ -41,8 +41,8 @@ export function TopNav() {
 
   useEffect(() => { setOpen(false); }, [pathname, activeRole]);
   useEffect(() => {
-    document.title = `${current?.title ?? "Workspace"} · NDC Data Explorer${country ? ` — ${country.name}` : ""}`;
-  }, [current?.title, country]);
+    document.title = `${current?.title ?? "Workspace"} · NDC Data Explorer`;
+  }, [current?.title]);
 
   const changeCountry = () => {
     setOpen(false);

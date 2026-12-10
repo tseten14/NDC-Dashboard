@@ -1,5 +1,5 @@
 ================================================================================
-  UGANDA NDC DATA EXPLORER — PROJECT DOCUMENTATION
+  NDC DATA EXPLORER — PROJECT DOCUMENTATION
 ================================================================================
 
 PART A — NON-TECHNICAL OVERVIEW

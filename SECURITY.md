@@ -1,6 +1,6 @@
 # Security
 
-This document describes how the Uganda NDC Data Explorer protects data, credentials, and users. It is written for developers and operators deploying the application.
+This document describes how the NDC Data Explorer protects data, credentials, and users. It is written for developers and operators deploying the application.
 
 ---
 

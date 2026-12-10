@@ -51,7 +51,7 @@ export async function exportEvidencePackPDF(indicators: Indicator[]) {
   const pageWidth = doc.internal.pageSize.getWidth();
 
   doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(30, 60, 50);
-  doc.text("Uganda NDC Data Explorer — Evidence Pack", margin, 40);
+  doc.text("NDC Data Explorer — Evidence Pack", margin, 40);
   doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(100,100,100);
   doc.text(`Generated ${new Date().toISOString().slice(0,16).replace("T"," ")} · ${indicators.length} indicators in scope`, margin, 56);
 
@@ -84,7 +84,7 @@ export async function exportEvidencePackPDF(indicators: Indicator[]) {
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p);
     doc.setFont("helvetica","italic"); doc.setFontSize(7); doc.setTextColor(140,140,140);
-    doc.text(`Uganda NDC Data Explorer · Evidence Pack · p. ${p}/${pages}`, margin, doc.internal.pageSize.getHeight() - 16);
+    doc.text(`NDC Data Explorer · Evidence Pack · p. ${p}/${pages}`, margin, doc.internal.pageSize.getHeight() - 16);
     doc.text(`${pageWidth}`, 0, 0); // no-op to silence unused
   }
   doc.save(`Evidence_Pack_${new Date().toISOString().slice(0,10)}.pdf`);

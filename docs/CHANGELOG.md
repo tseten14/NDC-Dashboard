@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the Uganda NDC Data Explorer are documented here.
+All notable changes to the NDC Data Explorer are documented here.
 
 ## [Unreleased]
 

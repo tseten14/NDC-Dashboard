@@ -82,7 +82,7 @@ Print this page and keep it beside your laptop during the demo.
         |       for field MRV and district briefings."
 
   4:45  | (verbal close)
-        | Say: "Uganda NDC Data Explorer — live Climate TRACE data. Happy to
+        | Say: "NDC Data Explorer — live Climate TRACE data. Happy to
         |       take questions."
 
   Target duration: 4:45 - 5:15 with natural pauses.
