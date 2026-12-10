@@ -7,123 +7,181 @@
 \input{glyphtounicode}
 \pdfgentounicode=1
 \usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
 \usepackage[hidelinks]{hyperref}
+\widowpenalty=10000
+\clubpenalty=10000
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.65em}
+\setlength{\parskip}{0.45em}
 \setlength{\emergencystretch}{3em}
 \hypersetup{pdftitle={The UN as an intermediary for accountable AI in climate policymaking},pdfauthor={Tseten Sherpa}}
-\title{The UN as an intermediary for accountable AI in climate policymaking}
+\title{The UN as an intermediary for accountable AI\\in climate policymaking}
 \author{Tseten Sherpa\\[0.5em]
 \small School for Environment and Sustainability, University of Michigan\\
 \small Ann Arbor, USA\\
 \small Mitigation Data Systems, UNFCCC, Bonn, Germany\\
 \small Correspondence: \href{mailto:tsherp@umich.edu}{tsherp@umich.edu}}
-\date{Perspective --- working draft for discussion\\24 September 2026}
+\date{Perspective --- working draft for discussion\\29 November 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Large language models could help governments interpret climate evidence, but their usefulness depends on how evidence, authority, and accountability are organized. Drawing on the NDC Data Explorer, we propose a role for the United Nations as an intermediary connecting national institutions, climate-data providers, and AI developers. We describe a governed environment for evidence-based assistance, illustrate policy tasks using existing information, and identify evaluations needed to establish decision-making benefits.
+The NDC Data Explorer pilot in Uganda illustrates why AI-assisted climate briefings need institutional oversight. In its 2024 Climate TRACE snapshot, listed sources account for 28.15 million tonnes CO$_2$e less than the national estimate excluding land use. In a software check, the prototype attached an agriculture citation to a transport claim. We propose that UN institutions coordinate evidence review and corrections while national institutions retain authority over official reporting.
 \end{abstract}
 
 \section*{Making climate evidence usable}
 
-Climate policymaking requires governments to translate commitments into decisions about sectors, places, resources, and implementation. Nationally Determined Contributions (NDCs) provide a central reference for this work under the Paris Agreement \cite{paris2015}. Yet a commitment in a policy document does not by itself provide an accessible account of what is happening, where further investigation is needed, or which evidence supports a proposed response. The practical challenge includes assembling information into a form that officials can interrogate and use.
+A district map and a national emissions table can both draw on the same inventory and give different answers to a minister's question. A map can locate sources for which coordinates are available. A national estimate can also include emissions that the provider estimates only in aggregate. Asked to brief a minister on mitigation priorities, a language model could turn either figure into a plausible sentence. Someone still has to decide which figure answers the question and explain the difference to the minister.
 
-Official NDC documents, national greenhouse-gas inventories, independent emissions estimates, climate-finance tables, and sector strategies occupy different systems, update cycles, and accounting frameworks. Answering a seemingly straightforward question about transport emissions may require finding a target, interpreting its baseline and conditionality, selecting an observation year, and establishing whether the datasets describe comparable activities. This work combines technical analysis with institutional knowledge. Its demands can be especially consequential for teams with limited analytical capacity.
+Nationally Determined Contributions (NDCs) are the commitments Parties communicate under the Paris Agreement \cite{paris2015}. An official reviewing a sector's progress must find the relevant pledge, identify its reference scenario and year, and establish which activities and gases an inventory covers. A forestry officer may also need to connect a national commitment to work recorded locally in hectares. These tasks draw on expertise held by different institutions, even when the underlying records can be displayed on one screen.
 
-Large language models (LLMs) offer a possible interface to this fragmented evidence. Research has examined their use for processing climate-policy documents while identifying limitations that affect interpretation and policy use \cite{larosa2025}. Recent work on climate services similarly connects the promise of generative AI with questions of reliability, accountability, and access \cite{williams2026}. A fluent answer, however, can hide a missing source or an invalid comparison. Making analysis easier to produce does not necessarily make it easier to defend.
+Large language models (LLMs) offer a way to query this evidence. Larosa and colleagues examined the classification and interpretation of climate-policy texts \cite{larosa2025}. Wu and colleagues' CLEAR system connects questions from residents in Australia to local government policy documents and produces summaries \cite{clear2025}. At national level, a retrieved passage may accurately describe a pledge while leaving open whether a particular emissions series can measure it. Work on climate services identifies human oversight and stakeholder evaluation as conditions for trustworthy use \cite{williams2026}. For an NDC briefing, that oversight requires both an accounting rule and an institution authorized to apply it.
 
-We argue that international institutions could help organize the conditions under which AI assistance becomes useful to national policymakers. Drawing on the NDC Data Explorer developed in a UNFCCC internship, with Uganda as its initial implementation setting, we propose an intermediary role linking data providers, technical developers, and national institutions. The contribution is a governance framework grounded in a practical system and its design limitations. Better access to evidence addresses one constraint on policymaking; political priorities, finance, administrative authority, and implementation capacity continue to shape outcomes.
+We propose that UN institutions convene providers, developers and national experts around these decisions. The NDC Data Explorer shows what they would have to resolve together. Even an accurate briefing leaves choices about finance, priorities and implementation with national institutions.
 
 \section*{An institutional framework for accountable assistance}
 
-The proposed framework draws on research about the organizations and practices that connect scientific knowledge with decision-making. Cash and colleagues identify credibility, salience, and legitimacy as interdependent qualities of effective knowledge systems \cite{cash2003}. Applied here, these qualities ask whether information is technically defensible, relevant to a policy task, and produced through arrangements that affected institutions can regard as appropriate. They provide a foundation for evaluating the relationship between an AI application and its users.
+Cash and colleagues identify credibility, salience and legitimacy as interdependent qualities of effective knowledge systems \cite{cash2003}. Applied to a ministerial briefing, they pose three questions. Can an inventory specialist reproduce the number? Does it answer the question before the minister? Can the agency whose work it describes challenge the interpretation before release? A service can meet the first condition and fail the other two.
 
-Within this relationship, national institutions define the policy question and retain decision authority. Data providers supply observations, estimates, methods, and information about coverage. Developers implement retrieval, calculation, presentation, and language assistance. An intermediary could coordinate these contributions, establish responsibilities, and support a process through which outputs are examined and corrected. Its value would depend on the functions it performs and the accountability arrangements surrounding them.
+National institutions define the question and retain decision authority. Providers explain how they estimated a quantity and which activities they covered. Developers implement the calculation, retrieval and language interface. An intermediary could make sure a challenge reaches the right specialist and that an agreed correction reaches the official who received the briefing.
 
-We describe this proposed arrangement as an institutional safe harbor for climate AI: a governed environment in which officials can explore evidence with bounded assistance, inspect the basis of an answer, and challenge it before use. The term denotes an operating model, without implying a legal designation or a guarantee of safety. Its defining features are traceable sources, explicit analytical limits, named responsibilities, human review, and accessible correction procedures. Their effectiveness would require evaluation in the settings where the system is used.
+We use \emph{institutional safe harbor} to describe a proposed working arrangement. An official could explore a provisional interpretation, inspect its sources, ask the responsible specialist to review it and preserve the correction before a briefing leaves the ministry. A draft and an approved interpretation would carry different review states. The term describes these operating conditions and carries no legal status. Whether officials can challenge an answer in practice is an empirical question.
 
-A credible arrangement must also make room for disagreement. An independent estimate and a national inventory may reflect different boundaries or methods. Their coexistence should prompt explanation and, where useful, investigation. The intermediary should support national experts in assessing the difference and preserve the provenance of both accounts. The system should make clear who supplied an estimate, who interpreted it, and who authorized its use in a policy product.
+An independent estimate and a national inventory can disagree because their boundaries or methods differ. Preserving both series gives national compilers a way to investigate. Averaging them before that review would erase information about the disagreement and transfer a decision about evidence to a software default.
 
-This framing extends the discussion from the quality of an individual answer to the organization of the evidence service around it. Williams and colleagues already connect trustworthy AI for climate services with user needs and institutional responsibilities \cite{williams2026}. Our particular focus is multilateral intermediation for national mitigation policy: how evidence from heterogeneous providers can be made usable while respecting NDC accounting and national authority. The UNFCCC setting provides a practical case through which to examine that proposal.
+Williams and colleagues connect trustworthy AI for climate services with user needs and institutional responsibility \cite{williams2026}. National mitigation policy poses a particular institutional question. When a data provider, a model developer and a national inventory compiler read the same figure differently, who can amend the data, who can correct the generated text, and who can authorize its use? The Uganda case gives each question a concrete setting.
 
 \section*{The NDC Data Explorer}
 
-The NDC Data Explorer brings official commitments, independent emissions estimates, policy documents, and language assistance into a shared workspace. It was developed during an internship with the UNFCCC secretariat, with Uganda selected in coordination with secretariat staff. The project has received approval for use in Uganda; the approving authority and scope of that authorization require specification in the final manuscript. This establishes an implementation context, while evidence of routine use and effects on decisions remains to be collected.
+At the January 2026 kickoff, the Uganda briefing identified agriculture, forestry and other land use (AFOLU) as a starting point. A February discussion recorded how information reached the Ministry of Water and Environment's Climate Change Department. District offices collected livestock and agricultural activity data. Forestry agencies used geographic information systems and imagery. Line ministries submitted sector information, often in spreadsheets, for the department to review and compile. Different reporting calendars and manual transfers made it difficult to trace a discrepancy back to the office that could resolve it. This account comes from the consultation summary and the consortium's diagnostic white paper. The accompanying questionnaire records the questions planned for further consultations \cite{diagnosis}.
 
-Uganda's September 2022 NDC is a useful setting because its mitigation commitments require careful interpretation of business-as-usual (BAU) projections, sector coverage, and conditional support \cite{uganda2022}. Climate TRACE provides an independent emissions-estimation layer, combining existing data and sector-specific methods \cite{lancellotti2026}. The portal places these estimates alongside encoded commitments and a snapshot of policy documents assembled from Climate Policy Radar. These inputs serve different evidentiary functions; access through one interface does not make them interchangeable.
+The author developed the Uganda web prototype during an internship with the secretariat of the United Nations Framework Convention on Climate Change (UNFCCC). The wider initiative has a public institutional record. In June 2026 the UNFCCC Executive Secretary described the Explorer as a country-led pilot, recognized Uganda's leadership and identified the International Telecommunication Union (ITU) as a partner driving the work \cite{bonn}. In November the secretariat published clinic slides showing a prototype, labeling the AFOLU chart as illustrative and inviting governments to pilot a nationally owned design \cite{clinic}. These records establish participation and public presentation. The frequency of use inside ministries and the decisions informed by it remain open questions.
 
-The dashboard assistant is designed to work from a structured fact ledger built from the current view. Each entry identifies a value or claim and its source. The prompt instructs the model to use those entries, cite their identifiers, and acknowledge unavailable information. A separate document-assistance path uses extracted text and page markers. This architecture makes the intended source of an answer inspectable, although compliance with the instructions and support for the resulting prose still require verification.
+The prototype brings the September 2022 NDC, independent Climate TRACE estimates and a snapshot of documents from Climate Policy Radar into a shared workspace \cite{uganda2022,lancellotti2026,software}. Uganda's full economy-wide commitment in that NDC is 24.7\% below its projected 2030 business-as-usual (BAU) level. Domestic efforts account for 5.9 percentage points and the remaining 18.8 percentage points depend on international support \cite[Table~3-2]{uganda2022}. A briefing that quotes only the headline loses a material condition of the pledge. Finance screens in the prototype use planning assumptions. They can help an officer frame a funding question, while an assessment of available finance requires evidence of actual commitments.
 
-The broader design separates externally retrieved estimates, official commitments, document snapshots, indicative planning assumptions, and user-entered information. National targets are distinguished from district observations. Climate-finance screening remains indicative. The project also has access to Planet data for developing an Earth-observation component, whose product, coverage, and current integration status require specification. Project planning identifies land-change evidence for selected mitigation measures as a complementary role; no completed Planet analysis is reported here.
+The dashboard assistant receives a list of facts from the selected view, each with an identifier, claim and source. Its instructions ask the model to cite those identifiers and acknowledge gaps. A separate document assistant extracts PDF text, normally with page markers. For long documents it passes excerpts from the beginning and end within an approximately 8,000-character budget. A relevant table in the middle can therefore be absent from the model's context. For a question about that table, an official needs the source page. A citation to the document as a whole cannot substantiate the answer \cite{software}.
 
-This Perspective draws on the system's documented design, its development account, and a source-based illustration of NDC interpretation. The following tasks were selected to expose different requirements: descriptive analysis, commitment interpretation, and handling evidentiary gaps. They are analytical walkthroughs, rather than a sampled user study or a benchmark of generated answers. This distinction keeps the case useful without treating intended capabilities as measured benefits.
+The author selected three tasks because each calls for a different judgment. For coverage, we summed two archived extracts and verified the hashes of their source files. For timing, we ran a hypothetical observation through the software and compared its result with the NDC's published pathway. For attribution, we examined what a proposed forestry product could establish. This is a developer's analysis of one prototype. The consultation documents informed the choice of tasks. Frequency of use and user performance were outside the evidence collected.
 
-\section*{Policy tasks that can be examined with existing evidence}
+\section*{Three questions for a mitigation briefing}
 
-\subsection*{Understanding an emissions pattern}
+\subsection*{Why does the map account for fewer emissions?}
 
-A policymaker may need a briefing on which sectors account for the largest estimated emissions and how the pattern has changed across available inventory years. The portal can bring the relevant series, sector definitions, and source links into one view. Deterministic calculations can establish totals and changes; the assistant's proposed contribution is to explain those results in response to a question and identify qualifications that matter for interpretation.
+Consider an analyst preparing Uganda's 2024 national briefing. We summed the 816 national monthly records in the 2 November 2026 Climate TRACE extract, covering 68 subsectors over 12 months. We separately summed the annual records for individual sources in the same archive. Both calculations select Uganda, calendar year 2024 and CO$_2$ equivalent over a 100-year warming period. Source records overlap the national aggregates, so adding the two would double-count emissions \cite{snapshot}.
 
-An inspectable briefing should identify its observation period, geographic scope, units, and source version. It should distinguish complete sector aggregates from mapped facilities or other geolocated sources that represent only part of the total. Missing years should remain visible. The resulting account could help an official identify where to request further analysis. Selecting an intervention would additionally require information about feasibility, cost, distributional effects, and institutional priorities.
+\begin{center}
+\begin{minipage}{0.97\linewidth}
+\small
+\refstepcounter{table}\label{tab:coverage}\textbf{Table \thetable. What the choice of records changes in Uganda's 2024 briefing}\\[0.45em]
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Coverage & National estimate & Listed sources & Difference\\
+\midrule
+All sectors excluding land use & 63.54 & 35.39 & 28.15\\
+Agriculture alone & 34.06 & 16.05 & 18.02\\
+\bottomrule
+\end{tabular*}
+\par\raggedright\footnotesize Values are million tonnes CO$_2$e. Agriculture is part of the first row. Each difference was calculated before rounding. Land use denotes the provider's forestry and land-use sector. Figures calculated from the archived Climate TRACE v7 extract \cite{snapshot}.
+\end{minipage}
+\end{center}
 
-\subsection*{Interpreting an NDC commitment}
+Agriculture accounts for 18.02 million tonnes of the 28.15 million tonne difference. For example, the subsector for enteric fermentation in cattle operations has a national estimate of 4.94 million tonnes and no listed sources in this extract. An analyst can explain why the map shows less and ask the sector agency whether it holds finer activity data. Assigning the difference to districts according to the displayed sources would create geographic detail the inventory does not supply. Including forestry and land use changes the question again. Its estimated net balance is $-55.18$ million tonnes, bringing the all-sector net estimate to 8.36 million tonnes. A briefing needs to name which total it uses \cite{snapshot}.
 
-The question of whether transport is aligned with an NDC requires more than comparing two numbers. Uganda's NDC reports transport emissions of 4.2 MtCO$_2$e in 2015, a 2030 BAU projection of 9.6, and a mitigation level of 6.8. It also publishes annual trajectories: Figure 3-6 gives a 2024 baseline of 7.2 and a mitigation level of 6.1 MtCO$_2$e \cite[printed p.~41]{uganda2022}. These published annual values should take precedence over an assumed straight-line path.
+This distinction also matters when selecting an export. The repository contains a separate synthetic series for demonstrating what comparisons with government data might look like. Values derived from a demonstration baseline cannot establish a historical trend in Uganda's official inventory. A saved briefing should identify its input file and retrieval date so the next analyst can reproduce the result after the provider revises its estimates \cite{software,snapshot}.
 
-Consider a hypothetical, accounting-compatible observation of 7.5 MtCO$_2$e in 2024. Comparing it with the 2030 endpoint gives a ratio of $(9.6 - 7.5)/(9.6 - 6.8)$, or 75\%. The same observation exceeds the published 2024 BAU value. The example demonstrates how an apparently favorable percentage can result from choosing the wrong comparison year. It is an arithmetic illustration, not a measured assessment of Uganda's actual performance.
+\subsection*{Which year answers the transport question?}
 
-The assistant should explain both the pledge and the comparison's limits. Matching years is necessary but insufficient: gas coverage, sector boundaries, removals, and estimation methods must also be examined. Where compatibility is unresolved, the appropriate output is a contextual comparison with an explanation of missing information. A percentage should not imply verified policy delivery simply because all its inputs have source links.
+Uganda's NDC reports 2015 transport emissions of 4.2 million tonnes CO$_2$e. Figure~3-6 gives two 2030 scenarios, 9.6 under BAU and 6.8 with full implementation. The figure also supplies values for 2024, respectively 7.2 and 6.1 \cite[printed p.~41]{uganda2022}. The prototype's shared calculation for this type of target uses the 2030 endpoints \cite{software}. Its interpretation matters even if the underlying emissions figure is perfectly accurate.
 
-\subsection*{Identifying an evidence gap}
+Suppose a national analyst had an accounting-compatible observation of 7.5 million tonnes in 2024. We supplied this hypothetical value to the calculation with the NDC parameters. It returned 75\%, because $(9.6-7.5)/(9.6-6.8)=0.75$. Yet 7.5 is \emph{above} the published 2024 BAU level by 0.3 million tonnes and above the 2024 mitigation pathway by 1.4. An official asking about alignment in 2024 could reasonably take the percentage as encouraging. The same-year comparison would give that official reason to investigate.
 
-A third task begins when the evidence cannot answer the question. National agriculture, forestry, and other land-use emissions estimates do not by themselves establish which restoration sites are recovering. A proposed Planet component would examine whether land-change observations can help track selected implementation indicators. Connecting such observations to emissions consequences would require validated interpretation, national programme records, and suitable accounting methods. Any overlap in upstream inputs should also be checked before treating datasets as independent corroboration.
+The archived Climate TRACE transportation estimate is 9.44 million tonnes for 2024 \cite{snapshot}. Using it in the exercise would require an additional judgment about sector boundaries, including international aviation, and the treatment of gases \cite{software,uganda2022}. We therefore keep this provider estimate separate from the hypothetical 7.5. The appropriate briefing gives the official pathway and the source's coverage, identifies the unresolved accounting question, and leaves a judgment of delivery to the national specialists.
 
-The useful output may therefore be a structured request for additional evidence: identify the relevant measure, describe what each dataset contributes, and specify the unresolved inference. A difference between inventories is not automatically an omission, and a vegetation signal does not establish programme causality. An LLM could help organize this explanation and retrieve supporting documents. National specialists would determine whether the observations justify a revised assessment or further investigation.
+\subsection*{What would count as evidence of forest restoration?}
+
+Uganda's natural forest regeneration measure calls for rehabilitation of 100,000 hectares through collaborative forest management and estimates abatement potential of about 0.3 million tonnes CO$_2$e by 2030 \cite[measure 4.1, printed p.~31]{uganda2022}. The area is an implementation objective. The emissions figure is a modeled consequence. Each calls for different evidence, even though both appear in the same paragraph of the NDC.
+
+In its September briefing, Planet identified Forest Carbon Diligence, an annual 30-metre product, as a candidate for examining tree cover and aboveground carbon in Uganda. It described quarterly 3-metre Forest Carbon Monitoring from 2021 as a finer-scale option \cite{planet}. With authorized access, an analyst could overlay the designated restoration areas, identify where canopy cover changed, and ask the forestry team to check those locations. Site boundaries, intervention dates, field observations and an agreed carbon accounting method would be needed to connect the change to the programme and estimate abatement. The project screening also identifies efficient cookstoves as a poor fit for this method. Adoption and fuel use require household or programme records. This paper reports the proposed uses and their evidence requirements. It contains no estimate of restored area or avoided emissions from Planet imagery.
+
+The distinction mattered in planning for COP31. The September technical meeting agenda named Uganda as the initial case for discussing forest evidence. A separate implementation brief and user-journey deck specified a Papua New Guinea forestry walkthrough using public reporting and a simulated reviewer \cite{demoplan}. That design proposed recording the reason when two series could not be compared and carrying the review history into an exported briefing. It offers a testable procedure for handling disagreement. A specification for that walkthrough cannot establish that Ugandan officials used it or accepted its results.
 
 \section*{What multilateral intermediation would require}
 
-The UNFCCC Technology Mechanism's AI4ClimateAction initiative provides an existing context for knowledge sharing, capacity development, and locally led climate applications in developing countries \cite{unfcccai}. More broadly, the UN Advisory Body's report on AI governance calls attention to international cooperation and uneven capacity \cite{unai2024}. These activities support the relevance of examining multilateral intermediation; they do not establish that the NDC Data Explorer has a mandate under those initiatives. We propose five responsibilities through which such a role could become operational.
+The UNFCCC Technology Mechanism's AI4ClimateAction initiative provides an existing context for knowledge sharing, capacity development, and locally led climate applications in developing countries \cite{unfcccai}. More broadly, the UN Advisory Body's report on AI governance calls attention to international cooperation and uneven capacity \cite{unai2024}. These are precedents for cooperation. A service supporting national mitigation decisions would need agreement on five responsibilities.
 
-First, convening should begin with national policy tasks. Ministries, inventory specialists, and intended users should help define the questions, acceptable evidence, and outputs worth developing. Data providers and developers can then identify which parts of those tasks are feasible. National participation needs to influence system requirements and release decisions. Demonstrations and expressions of interest are useful starting points, but they provide limited evidence about whether the resulting workflow fits everyday practice.
+First, convening should begin with a question a national office already has to answer. In the Uganda consultations, agriculture and forestry officers described different routes from collection to national compilation \cite{diagnosis}. Those differences affect who can check a map, what level of detail a ministry may share, and how quickly it can correct a figure. A national focal point needs a say in those requirements and in the decision to release a tool.
 
-Second, evidence stewardship should preserve the meaning of data as they move through the system. This includes recording versions, update dates, transformations, geographic boundaries, and the relationship between an estimate and an official commitment. The project's experience with BAU comparisons illustrates why this responsibility extends beyond maintaining working links. A technically correct calculation can answer an inappropriate question. Stewardship therefore requires both software competence and domain expertise, with a process for resolving disputed interpretations.
+Second, evidence stewardship should preserve the meaning of a figure as it moves between systems. In Table~\ref{tab:coverage}, a national estimate and a list of individual sources share a year, unit and provider. Their different coverage is essential to interpreting the difference. The operator should keep that information attached when an analyst changes a filter or exports a briefing. A provider can then correct an input while the national compiler decides whether the revision affects a policy assessment.
 
-Third, assurance should examine complete claims. The original prototype's citation resolver could associate generated numbers with nearby ledger values, potentially attaching a genuine source to an incorrect statement. Replacing that behavior requires checks on values and their context, including year, sector, geography, and unit. Paragraphs can remain misleading even when each number appears somewhere in the ledger. Proposed safeguards should include contextual validation, controlled rendering of numerical facts, and refusal or review when support is missing. These safeguards remain an evaluation agenda, rather than demonstrated guarantees.
+Third, assurance should test the complete sentence to which a citation is attached. We gave the prototype's citation resolver one ledger entry, Uganda's 2024 agriculture estimate of 34.0638 million tonnes (rounded here), then passed four hand-written statements through it one at a time. We kept the selected sector fixed, supplied no citation identifiers and changed only the number or sector in the sentence. Table~\ref{tab:citations} shows what the resolver returned \cite{software,snapshot}.
 
-Fourth, capacity development should enable continued national use and scrutiny. Training must cover source interpretation, limitations, and correction procedures alongside interface operation. Language access, connectivity, licensing, recurring model costs, and maintenance affect who can benefit. A shared service could distribute some technical costs across participating countries, but that possibility depends on durable resourcing and locally useful support. The objective should include strengthening national analytical capability and avoiding dependence on a single developer or proprietary configuration.
+\begin{center}
+\begin{minipage}{0.97\linewidth}
+\small
+\refstepcounter{table}\label{tab:citations}\textbf{Table \thetable. Does the agriculture citation support the sentence?}\\[0.45em]
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Claim supplied (million tonnes CO$_2$e) & Source attached & Number flagged\\
+\midrule
+Agriculture, 34.06 (correct rounding) & Yes & No\\
+Agriculture, 34.7 (wrong value) & Yes & No\\
+Transport, 34.06 (wrong sector) & Yes & No\\
+Agriculture, 40.0 (wrong value) & Yes & Yes\\
+\bottomrule
+\end{tabular*}
+\par\raggedright\footnotesize Each row is a separate call to the same resolver. Every attached source refers to agriculture. The final column records the software's warning state.
+\end{minipage}
+\end{center}
 
-Fifth, accountability should assign responsibility across the service. National institutions retain authority over their policy decisions and official reporting. Providers remain responsible for explaining their products, while operators need named responsibilities for maintenance, incident handling, and corrections. A disputed output should have an identifiable route for review. Where an error has affected an exported briefing, the service should make it possible to identify the affected version and notify the relevant users.
+A value of 34.7 fell within the resolver's 2.5\% relative tolerance. Reusing the correct number for transport also passed its numeric check. Even the larger numerical error retained a source link through a separate keyword fallback. These constructed cases identify specific failure modes. Their frequency in generated answers remains unknown. One remedy would be to render quantities and sector labels together from the selected record. Reviewers would still have to decide whether the interpretation around that record is warranted.
 
-These responsibilities also expose a risk specific to institutional intermediation: an authoritative name may encourage excessive confidence in an unreliable output. Visible evidence, opportunities to challenge interpretations, and clear separation between system-generated text and institutionally reviewed statements are therefore central to the proposal. The case for UN involvement rests on maintaining these functions under appropriate authority and resources. A network involving national agencies, research institutions, and technical partners may provide them more effectively than a single centralized operator.
+Fourth, national teams need the means to maintain and scrutinize the service. A practical handover would ask a second analyst to reload the archived files, reproduce Table~\ref{tab:coverage} and correct a briefing generated from the source list alone. The exercise would expose dependencies on a developer, a software licence or an account the ministry cannot renew. Training, connectivity, language support and recurring costs belong in the agreement for continued use.
 
-\section*{Establishing usefulness without waiting for future emissions}
+Fifth, accountability needs named reviewers. The COP31 planning matrix assigned technical acceptance to ITU, climate interpretation for the demonstration to UNFCCC, implementation to NTT DATA, platform access to Qlik, and source-specific responsibilities to Planet and Climate TRACE \cite{demoplan}. These assignments concern a demonstration. For a briefing issued by a ministry, the relevant national authority would also have to designate who may release it. If a district officer disputes the coverage of a figure, the operator should be able to retrieve the inputs used, route the issue to their owner, and link the correction to every affected version. An analyst who received the earlier briefing should be able to see what changed and why.
 
-Evaluation can begin with the evidence already available. Technical capability can be assessed against frozen data snapshots and expert-checked answers. Questions should include routine retrieval and comparison alongside missing observations, incompatible boundaries, incorrect citations, ambiguous geography, and requests for unsupported recommendations. Evaluation should record factual accuracy, contextual correctness, citation support, and appropriate abstention. Repeated runs and version records are needed to characterize variability rather than treating a favorable demonstration as representative.
+Why involve the UN at all? A ministry can run its own calculations. The stronger case arises when a discrepancy crosses institutional boundaries. A district analyst cannot change a provider's classification, and a provider cannot decide which classification enters Uganda's reporting. A multilateral partner could secure a reusable explanation from the provider and arrange national review. It could also introduce another approval step, or lend its name to an unreviewed claim. The arrangement earns its cost only if an analyst can get a defensible correction more reliably through it than through existing channels.
 
-Decision-support value requires an additional comparison. The same tasks and evidence could be presented through a dashboard, a deterministic briefing template, and the LLM-assisted interface. Qualified reviewers could assess completeness, clarity, and correction burden without knowing which workflow produced each briefing. A user study could then examine task accuracy and completion time with national officials, using counterbalanced task order and appropriately comparable questions. This would help separate the contribution of the language interface from the benefit of assembling the data in the first place.
+\section*{How to evaluate the proposed service}
 
-The institutional proposal also needs examination. Relevant evidence would include whether responsibilities are understood, errors reach the correct reviewer, corrections are completed, and national users can influence system priorities. Documented design meetings and maintenance decisions could support a process study. Comparing alternative arrangements across later deployments could examine which intermediary functions travel well across contexts. The present case does not establish that UN participation is necessary or superior to national, regional, or other institutional arrangements.
+First, freeze the inputs, software revision, model and prompt. Have inventory specialists specify acceptable answers before running the system. Include ordinary questions and cases that require the assistant to withhold a conclusion, such as estimating a district's share of an unallocated national quantity. For each answer, a reviewer should check the amount, unit, sector, period and source, then decide whether those facts support the interpretation. Record how often a citation accompanies an unsupported claim, how often the assistant declines an answer the evidence does support, and which errors recur across runs.
 
-Longer-term policy impact is a further question. Better briefings may inform decisions without determining them, and emissions outcomes depend on many factors beyond the tool. Approval for use creates an opportunity to study these relationships; it does not resolve them. Current limitations also include the single-country setting, incomplete document coverage, untested safeguards, and the absence of a systematic assessment of user experience. The proposed safe harbor should consequently be judged through documented practice, including failures and contested cases.
+Next, give officials equivalent briefing tasks with the same evidence using a dashboard, a fixed briefing template or the language-assisted interface. Vary the task order across participants. Record time to an acceptable briefing, substantive errors and the work needed to correct them. Independent reviewers could score the briefings without knowing which interface produced them. The template provides a particularly informative comparison. If it explains the national coverage gap as accurately and quickly as the assistant, a ministry has little reason to pay for generated prose on that task.
+
+The institutional claim needs its own test. With the participating offices' agreement, follow a disputed figure from the original briefing to the reviewer, decision and corrected export. Record who could challenge it, who could authorize a change, elapsed time, and whether the correction reached recipients. Compare that path with how the ministry ordinarily deals with a similar discrepancy. An extra review step that increases delay without improving the decision would count against the proposal. Later deployments could establish whether the same functions are better performed by a national or regional body.
 
 \section*{Implications for climate governance}
 
-The transferable element of this approach is the arrangement connecting evidence, assistance, and responsibility. Other countries would require their own NDC interpretations, institutional roles, data assessments, and priorities. Shared infrastructure could provide provenance records, evaluation methods, and correction mechanisms, while national institutions determine acceptable uses. Maintaining that balance would be a substantive part of the work of intermediation.
+Uganda's case identifies three points at which a technically plausible briefing can go wrong. The source map covers only part of the national estimate. The transport calculation uses a future endpoint to answer a current-year question. The resolver can carry a genuine citation into a sentence about the wrong sector. Each problem needs a different reviewer and a record of what was corrected. That is a concrete role UN institutions could help organize across providers and countries. National institutions would still determine how to interpret their commitments and which figures to publish. Whether the arrangement improves real decisions can be learned by following those briefings into use.
 
-The NDC Data Explorer makes this institutional proposition concrete. It brings climate evidence and a constrained language interface into a setting where questions about sources, accounting, and authority have immediate practical consequences. Its experience shows why those questions must be addressed together in system design. Existing information is sufficient to examine whether the resulting analyses are accurate and useful; observing changes in policy and implementation will require further research.
+\section*{Author contributions and acknowledgements}
 
-International institutions could contribute by making climate AI inspectable, contestable, and maintainable in national settings. The opportunity is to organize the expertise and accountability that allow governments to use emerging tools with informed judgment. The next step is to evaluate that proposition through the Uganda implementation, documenting both useful assistance and the circumstances in which human review, better data, or refusal remains essential.
+T.S. developed the Uganda web prototype during an internship with the UNFCCC secretariat and prepared this Perspective. The author thanks the Ugandan participants and consortium partners whose technical discussions and project materials informed the case description.
 
-\begin{thebibliography}{8}
+\section*{Competing interests and funding}
+
+The author was a developer of the prototype under discussion. The institutional proposal and interpretations are the author's. Details of internship support, in-kind contributions and any further financial or non-financial interests await author confirmation.
+
+\section*{Data and code availability}
+
+The official NDC and public presentations are linked in the references. The calculations use the Explorer repository at revision \texttt{e7d8890}. In its \texttt{data/exports/} directory, the national file is \path{new-climatetrace_uganda_data.csv}. The companion \path{new-climatetrace_uganda_data_support/} directory holds \path{available_sources_2024.csv}, the request manifest, archived responses and validation record. To reproduce Table~\ref{tab:coverage}, sum tonnes separately in the two CSVs for the indicated sectors, divide each sum by one million, subtract and round for display. Table~\ref{tab:citations} used the repository's resolver directly, without a model call. The internal project records cited here have no public release identified. No participant-level data or licensed imagery are distributed with this manuscript.
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.15em}
 
 \bibitem{paris2015}
-United Nations Framework Convention on Climate Change. Paris Agreement. Article 4 (2015). \href{https://unfccc.int/sites/default/files/english_paris_agreement.pdf}{Official text}.
+United Nations Framework Convention on Climate Change. Paris Agreement. Article 4 (2015). \href{https://unfccc.int/files/meetings/paris_nov_2015/application/pdf/paris_agreement_english_.pdf}{Official text}.
 
 \bibitem{larosa2025}
 Larosa, F. et al. Large language models in climate and sustainability policy: limits and opportunities. Environmental Research Letters 20, 074032 (2025). \href{https://doi.org/10.1088/1748-9326/addd36}{Published article}.
+
+\bibitem{clear2025}
+Wu, Y., Ran, K., Liu, M., Cardilini, A. P. A., Nurwidyantoro, A. \& Liu, X. CLEAR: Climate Policy Retrieval and Summarization Using LLMs. In \textit{Companion Proceedings of the ACM on Web Conference 2025}, 2927--2930 (ACM, 2025). \href{https://doi.org/10.1145/3701716.3715170}{Published paper}. \href{https://github.com/wuyoscar/CLEAR}{Authors' implementation}.
 
 \bibitem{williams2026}
 Williams, H. T. P. et al. Developing trustworthy AI for climate services at scale. npj Climate Action 5, 74 (2026). \href{https://doi.org/10.1038/s44168-026-00420-z}{Published article}.
@@ -131,38 +189,40 @@ Williams, H. T. P. et al. Developing trustworthy AI for climate services at scal
 \bibitem{cash2003}
 Cash, D. W. et al. Knowledge systems for sustainable development. Proceedings of the National Academy of Sciences 100, 8086--8091 (2003). \href{https://doi.org/10.1073/pnas.1231332100}{Published article}.
 
+\bibitem{diagnosis}
+NDC Enhancement consortium. \textit{Uganda NDC Briefing} (28 January 2026), \textit{Status Quo Tools \& Processes} (meeting summary, 25 February 2026), \textit{Uganda NDC Enhancement: Shared Problem Diagnosis} (sections 3--4), and \textit{Uganda NDC Needs Assessment Survey}. Internal project records.
+
+\bibitem{bonn}
+UNFCCC. Remarks by the Executive Secretary on digital public infrastructure for climate action. Bonn, 17 June 2026. \href{https://unfccc.int/news/un-climate-chief-digital-public-infrastructure-for-climate-action-is-a-critical-part-of-the-solution}{Published remarks}.
+
+\bibitem{clinic}
+UNFCCC. \textit{NDC Data Explorer}. COP31 clinic presentation, 18 November 2026, slides 6 and 18--19. \href{https://unfccc.int/documents/665540}{Presentation and publication record}.
+
 \bibitem{uganda2022}
-Republic of Uganda, Ministry of Water and Environment. Updated Nationally Determined Contribution (NDC) (September 2022). Figure 3-6, printed p. 41 (PDF p. 52). \href{https://unfccc.int/sites/default/files/NDC/2022-09/Updated\%20NDC\%20_Uganda_2022\%20Final.pdf}{Official document}.
+Republic of Uganda, Ministry of Water and Environment. Updated Nationally Determined Contribution (NDC) (September 2022). Table 3-2, natural forest regeneration measure 4.1, and Figure 3-6. \href{https://unfccc.int/sites/default/files/NDC/2022-09/Updated\%20NDC\%20_Uganda_2022\%20Final.pdf}{Official document}.
 
 \bibitem{lancellotti2026}
 Lancellotti, B. V. et al. Closing Gaps in Emissions Monitoring with Climate TRACE. arXiv:2511.19277, version 2 (2026; first submitted 2025). \href{https://arxiv.org/abs/2511.19277v2}{Versioned preprint}.
 
+\bibitem{software}
+Sherpa, T. and project contributors. \textit{NDC Data Explorer}. Source code and documentation. Repository \path{tseten14/NDC-Dashboard}, revision \texttt{e7d8890} (29 November 2026). Includes dashboard and document assistance, progress calculations and the Uganda Qlik comparison guide.
+
+\bibitem{snapshot}
+Climate TRACE. \textit{Uganda national monthly subsector estimates and available annual source records}, 2024, 100-year CO$_2$e. API v7, archived by the Explorer on 2 November 2026. \href{https://api.climatetrace.org/v7/sources/emissions?year=2024&gas=co2e_100yr&gadmId=UGA}{National aggregates} and \href{https://api.climatetrace.org/v7/sources?year=2024&gas=co2e_100yr&gadmId=UGA&limit=10000&offset=0}{individual source records}. Reproduction details are given under Data and code availability.
+
+\bibitem{planet}
+Planet. \textit{Planet data for the NDC Data Explorer} (September 2026), slide 5. See also \textit{Uganda AFOLU: Planet Screening of NDC Measures}. Provider presentation and project screening note, internal materials.
+
+\bibitem{demoplan}
+NDC Data Explorer consortium. \textit{Technical Alignment for the COP31 Demonstrator} (meeting agenda), \textit{MVP Technical Specification v2.0} (17 September 2026, sections 1--3), \textit{MVP Overview and User Journey v2.0}, \textit{Pillar II MVP Workplan} and \textit{COP31 Demo Roles and Decision Ownership}. Internal planning documents.
+
 \bibitem{unfcccai}
-UNFCCC Technology Mechanism. AI4ClimateAction initiative. Accessed 24 September 2026. \href{https://unfccc.int/ttclear/artificial_intelligence}{Official initiative}.
+UNFCCC Technology Mechanism. AI4ClimateAction initiative. Accessed 29 November 2026. \href{https://unfccc.int/ttclear/artificial_intelligence}{Official initiative}.
 
 \bibitem{unai2024}
-United Nations Secretary-General's High-level Advisory Body on Artificial Intelligence. Governing AI for Humanity: Final Report (2024). \href{https://digitallibrary.un.org/record/4062495}{UN Digital Library record}.
+United Nations Secretary-General's High-level Advisory Body on Artificial Intelligence. Governing AI for Humanity: Final Report (2024). \href{https://digitallibrary.un.org/record/4062495?ln=en}{UN Digital Library record}.
 
 \end{thebibliography}
-
-\section*{Author contributions}
-
-Provisional statement for author confirmation: T.S. developed the NDC Data Explorer and prepared this manuscript. Contributions and the author list will be finalized with all contributors before submission.
-
-\section*{Acknowledgements}
-
-To be finalized from the original manuscript after confirming names, contributions, and permission to acknowledge individuals. Review of an earlier manuscript should be identified as such.
-
-\section*{Competing interests}
-
-The author developed the system discussed in this Perspective. Additional financial and non-financial interests, including the relevant institutional relationship, require confirmation before submission.
-
-\section*{Funding}
-
-The author should specify project and manuscript funding, internship support, in-kind data access, and any relevant funder roles before submission.
-
-\section*{Data and code availability}
-
-The official NDC and methodological sources are linked in the references. This Perspective reports no new user-study dataset or benchmark results. A versioned code release, inventory snapshots, model configuration, and any permitted Planet-derived data supporting future worked demonstrations should be identified before those demonstrations are reported as results. Data access conditions remain provider-specific.
+\endgroup
 
 \end{document}
