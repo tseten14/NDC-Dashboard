@@ -12,10 +12,12 @@
 import express from "express";
 import { checkDatabaseConnectivity } from "../../database/index.ts";
 import { getPersistenceMode } from "../../database/bootstrap.ts";
+import { sendServerError } from "../server/errors.js";
 
 const router = express.Router();
 
 router.get("/health/db", async (req, res) => {
+  try {
   const started = Date.now();
   const { mode } = getPersistenceMode();
 
@@ -53,6 +55,9 @@ router.get("/health/db", async (req, res) => {
   }
 
   return res.json({ status: "ok", latency_ms, mode });
+  } catch (err) {
+    return sendServerError(req, res, err, "db_health_failed");
+  }
 });
 
 export default router;
