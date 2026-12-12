@@ -6,10 +6,16 @@
 import NodeCache from "node-cache";
 import { climateTraceUrl, fetchUpstream, CLIMATE_TRACE_API_VERSION, CLIMATE_TRACE_GAS, CLIMATE_TRACE_DOCS_URL, TRACE_RELEASE } from "../../../config/climateTrace.js";
 import { climateTraceSourcesResponseSchema } from "../../../shared/schemas/climateTrace.schema.js";
+import { latestInventoryYear } from "../../../shared/inventoryYears.js";
 
 export { TRACE_RELEASE };
-export const TRANSLATOR_YEARS = Array.from({ length: Number(TRACE_RELEASE.data_through.slice(0, 4)) - 2020 }, (_, index) => 2021 + index);
-export const DEFAULT_TRANSLATOR_YEAR = 2025;
+const TRANSLATOR_YEAR_MAX = latestInventoryYear();
+/** District translator needs complete district inventories (2021+); cap at verified inventory year. */
+export const TRANSLATOR_YEARS = Array.from(
+  { length: Number(TRACE_RELEASE.data_through.slice(0, 4)) - 2020 },
+  (_, index) => 2021 + index,
+).filter((year) => year <= TRANSLATOR_YEAR_MAX);
+export const DEFAULT_TRANSLATOR_YEAR = TRANSLATOR_YEAR_MAX;
 export const TRACE_PROVIDER = {
   id: "climate-trace",
   name: "Climate TRACE",
