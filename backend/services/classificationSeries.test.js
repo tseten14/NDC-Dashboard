@@ -19,7 +19,7 @@ describe("Climate TRACE classification series", () => {
     expect(url.searchParams.get("subsectors")).toBe("enteric-fermentation-cattle-pasture");
     expect(url.searchParams.has("sectors")).toBe(false);
     expect(url.searchParams.get("gadmId")).toBe("UGA");
-    expect(result.mtco2e).toBe(11.275);
+    expect(result.mtco2e).toBe(11.28);
   });
 
   it("retains zero, marks missing years unavailable, and labels the partial year", async () => {
