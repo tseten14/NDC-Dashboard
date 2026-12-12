@@ -33,7 +33,7 @@ import { extractPdfText, isPdfMagic } from "../lib/ingest/pdfExtract.js";
 import { suggestColumnMapping, mappingIsValidForImport } from "../lib/ingest/mapper.ts";
 import { mapRowsToObservations } from "../lib/ingest/confirmRows.ts";
 import { resolveTargetId } from "../../database/id.ts";
-import { safeParseOrLog } from "../../shared/validate.js";
+import { assertValidPayload } from "../../shared/validate.js";
 import { ingestScanReportSchema } from "../../shared/schemas/ingestScan.schema.js";
 import { requireSameSiteRequest } from "../server/middleware/apiKeyAuth.js";
 import { validateUploadMime, validateScanContent } from "../server/middleware/uploadValidation.js";
@@ -945,8 +945,7 @@ router.post("/ingest/scan", requireSameSiteRequest, uploadMiddleware, async (req
       },
       files: results,
     };
-    safeParseOrLog(ingestScanReportSchema, payload, "ingest.scan");
-    return res.json(payload);
+    return res.json(assertValidPayload(ingestScanReportSchema, payload, "ingest.scan"));
   } catch (err) {
     return sendServerError(req, res, err, "ingest_scan_failed", {
       message: "The files could not be scanned.",
@@ -1457,7 +1456,8 @@ router.get("/ingest/jobs", requireSameSiteRequest, async (req, res) => {
   }
 });
 
-router.get("/ingest/health", async (_req, res) => {
+router.get("/ingest/health", async (req, res) => {
+  try {
   const python = await checkPythonIngest();
   res.json({
     ok: true,
@@ -1477,6 +1477,9 @@ router.get("/ingest/health", async (_req, res) => {
         : "pip install -r backend/ml/requirements-ingest.txt",
     },
   });
+  } catch (err) {
+    return sendServerError(req, res, err, "ingest_health_failed");
+  }
 });
 
 export default router;

@@ -47,7 +47,8 @@ export function climateTraceUrl(path, params = {}) {
 /** How long to wait for Climate TRACE before giving up on a request. */
 const UPSTREAM_TIMEOUT_MS = Number(process.env.CLIMATE_TRACE_TIMEOUT_MS ?? 15_000);
 /** Largest upstream response accepted, as a guard against a runaway payload. */
-const UPSTREAM_MAX_BYTES = 25 * 1024 * 1024;
+export const CLIMATE_TRACE_MAX_BYTES = 25 * 1024 * 1024;
+const UPSTREAM_MAX_BYTES = CLIMATE_TRACE_MAX_BYTES;
 
 /**
  * Fetch from Climate TRACE with a deadline and a size ceiling.
@@ -73,7 +74,31 @@ export async function fetchUpstream(url, label) {
     if (declared > UPSTREAM_MAX_BYTES) {
       throw new Error(`Climate TRACE ${label} response too large`);
     }
-    return await res.json();
+    const reader = typeof res.body?.getReader === "function" ? res.body.getReader() : null;
+    if (!reader) {
+      if (typeof res.json === "function") {
+        return await res.json();
+      }
+      const text = typeof res.text === "function" ? await res.text() : "";
+      if (text.length > UPSTREAM_MAX_BYTES) {
+        throw new Error(`Climate TRACE ${label} response too large`);
+      }
+      return JSON.parse(text);
+    }
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > UPSTREAM_MAX_BYTES) {
+        await reader.cancel();
+        throw new Error(`Climate TRACE ${label} response too large`);
+      }
+      chunks.push(value);
+    }
+    const text = Buffer.concat(chunks).toString("utf8");
+    return JSON.parse(text);
   } catch (err) {
     if (err?.name === "AbortError") {
       throw new Error(`Climate TRACE ${label} timed out after ${UPSTREAM_TIMEOUT_MS}ms`);
@@ -123,7 +148,7 @@ export async function fetchSubsectorEmissionsForYear(year, subsectorSlug, gadmId
   const tonnes = summary?.emissionsQuantity;
   if (tonnes == null) return null;
   if (!Number.isFinite(tonnes)) throw new Error("Climate TRACE subsector response has invalid emissions");
-  return { year, tonnes, mtco2e: tonnes / 1_000_000, source_url: url };
+  return { year, tonnes, mtco2e: toMtco2e(tonnes), source_url: url };
 }
 
 /**

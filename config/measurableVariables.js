@@ -236,9 +236,11 @@ export function buildCountryTargets({ country, countryName, gadmId, targetsBySec
       unit: t.unit,
       condition: t.condition,
       reduction_pct:
-        t.baseline != null && t.target != null && t.baseline !== 0
-          ? +(((t.baseline - t.target) / t.baseline) * 100).toFixed(1)
-          : null,
+        t.reduction_below_bau_pct != null
+          ? t.reduction_below_bau_pct
+          : t.baseline != null && t.target != null && t.baseline !== 0
+            ? +(((t.baseline - t.target) / t.baseline) * 100).toFixed(1)
+            : null,
       climate_trace_trackable: Boolean(variable?.climate_trace?.trackable),
       climate_trace_slugs: variable?.climate_trace?.sector_slugs ?? SECTOR_MAP[sector] ?? [],
     };
