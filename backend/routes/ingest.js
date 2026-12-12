@@ -1456,7 +1456,8 @@ router.get("/ingest/jobs", requireSameSiteRequest, async (req, res) => {
   }
 });
 
-router.get("/ingest/health", async (_req, res) => {
+router.get("/ingest/health", async (req, res) => {
+  try {
   const python = await checkPythonIngest();
   res.json({
     ok: true,
@@ -1476,6 +1477,9 @@ router.get("/ingest/health", async (_req, res) => {
         : "pip install -r backend/ml/requirements-ingest.txt",
     },
   });
+  } catch (err) {
+    return sendServerError(req, res, err, "ingest_health_failed");
+  }
 });
 
 export default router;

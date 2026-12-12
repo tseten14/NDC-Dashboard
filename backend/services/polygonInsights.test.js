@@ -6,6 +6,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { geometryAreaKm2, pointInGeometry, validateTranslatorGeometry, getPolygonInsights, summarizeSources } from "./polygonInsights.js";
 import { districtById, intersectedDistricts } from "./translator/geometry.js";
+import { TRANSLATOR_YEARS } from "./translator/climateTrace.js";
+import { latestInventoryYear } from "../../shared/inventoryYears.js";
 
 const kampalaTriangle = {
   type: "Polygon",
@@ -67,7 +69,8 @@ describe("Translator geometry robustness", () => {
 });
 
 const insidePoint = { id: 1, key: "1", sector: "power", source_kind: "asset", is_asset: true, lat: 0.32, lng: 32.57, mtco2e: 0.000000123456789 };
-const dataset = (year, points = [insidePoint]) => ({ year, points, coverage: { fetched_rows: points.length, duplicate_rows: 0, missing_coordinates: 0, missing_emissions: 0, complete_pagination: true }, retrieved_at: "2026-09-20T10:00:00.000Z", period: { year, complete_year: year < 2026, label: String(year) } });
+const inventoryMax = latestInventoryYear();
+const dataset = (year, points = [insidePoint]) => ({ year, points, coverage: { fetched_rows: points.length, duplicate_rows: 0, missing_coordinates: 0, missing_emissions: 0, complete_pagination: true }, retrieved_at: "2026-09-20T10:00:00.000Z", period: { year, complete_year: year < inventoryMax, label: String(year) } });
 
 describe("Translator aggregation", () => {
   it("preserves fractional tonnes, removals, and missing values", () => {
@@ -87,7 +90,7 @@ describe("Translator aggregation", () => {
     expect(result.sectors.reduce((sum, entry) => sum + entry.mtco2e, 0)).toBeCloseTo(result.mapped_total_mtco2e, 14);
     expect(result.provenance.retrieved_at).toBe("2026-09-20T10:00:00.000Z");
     expect(result.provenance.api_dataset_release).toBeNull();
-    expect(load).toHaveBeenCalledTimes(6);
+    expect(load).toHaveBeenCalledTimes(TRANSLATOR_YEARS.length);
   });
   it("distinguishes all sectors from an explicitly empty filter", async () => {
     const load = async (year) => dataset(year);
@@ -99,7 +102,8 @@ describe("Translator aggregation", () => {
   });
   it("keeps selected-year results when a historical year fails", async () => {
     const load = async (year) => { if (year === 2022) throw new Error("offline"); return dataset(year); };
-    const result = await getPolygonInsights({ geometry: kampalaTriangle, year: 2026 }, load);
+    const partialYear = TRANSLATOR_YEARS[TRANSLATOR_YEARS.length - 1];
+    const result = await getPolygonInsights({ geometry: kampalaTriangle, year: partialYear }, load);
     expect(result.source_count).toBe(1);
     expect(result.period.complete_year).toBe(false);
     expect(result.trend.find((entry) => entry.year === 2022).status).toBe("unavailable");

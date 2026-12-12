@@ -148,7 +148,7 @@ export async function fetchSubsectorEmissionsForYear(year, subsectorSlug, gadmId
   const tonnes = summary?.emissionsQuantity;
   if (tonnes == null) return null;
   if (!Number.isFinite(tonnes)) throw new Error("Climate TRACE subsector response has invalid emissions");
-  return { year, tonnes, mtco2e: tonnes / 1_000_000, source_url: url };
+  return { year, tonnes, mtco2e: toMtco2e(tonnes), source_url: url };
 }
 
 /**
