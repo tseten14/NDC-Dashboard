@@ -130,6 +130,7 @@ export async function fetchSectorEmissionsForYear(year, sectorSlug, gadmId = CLI
   if (parsed.data?.totals?.summaries?.length && !summary) throw new Error("Climate TRACE returned the wrong gas");
   const tonnes = summary?.emissionsQuantity;
   if (tonnes == null) return null;
+  if (!Number.isFinite(tonnes)) throw new Error("Climate TRACE emissions response has invalid emissions");
   return { year, tonnes, mtco2e: toMtco2e(tonnes), location: parsed.data?.location ?? null };
 }
 

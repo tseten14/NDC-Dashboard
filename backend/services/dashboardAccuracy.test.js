@@ -75,6 +75,7 @@ describe("dashboard accuracy through the production service", () => {
     await expect(fetchSectorEmissionsForYear(2025, "power")).rejects.toThrow("wrong gas");
   });
 
+
   it("GET /emissions/progress payload matches dashboard progress for the same sector", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => response(aggregate())));
     const since = 2015;
