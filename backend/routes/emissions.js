@@ -12,9 +12,10 @@ import {
   getTimeseries,
   getSectorSummary,
   getEmissionsDashboard,
-  progressFromTimeseries,
   getProvenancePayload,
+  getEmissionsProgress,
 } from "../services/emissionsData.js";
+import { resolveGeography } from "../lib/emissionsGeography.js";
 import { defaultInventoryRange, latestInventoryYear, TRACE_RELEASE } from "../../config/climateTrace.js";
 import {
   parseInventoryRange,
@@ -31,12 +32,7 @@ import { getTranslatorSources, TRACE_PROVIDER, TRANSLATOR_YEARS, DEFAULT_TRANSLA
 import { BOUNDARY_PROVENANCE } from "../services/translator/geometry.js";
 import { getSectorPredictions } from "../services/predictionEngine.js";
 import { NDC_TARGETS } from "../../config/ndcTargets.js";
-import {
-  UGANDA_NATIONAL_GADM,
-  resolveDistrictGadm,
-  getDistrictName,
-  listDistricts,
-} from "../../config/ugandaDistrictGadm.js";
+import { UGANDA_NATIONAL_GADM, listDistricts } from "../../config/ugandaDistrictGadm.js";
 import { COUNTRY_NDC_TARGETS, MEASURABLE_VARIABLES, listMeasurementTypes } from "../../config/measurableVariables.js";
 
 const router = express.Router();
@@ -71,27 +67,6 @@ function parseYearQuery(query, gadmId = UGANDA_NATIONAL_GADM) {
   const minYear =
     gadmId !== UGANDA_NATIONAL_GADM ? SUBNATIONAL_INVENTORY_YEAR_MIN : undefined;
   return parseOptionalInventoryYear(query.year, latestInventoryYear(), { minYear });
-}
-
-/**
- * Resolve the requested geography from query params.
- * Accepts `gadm_id` (e.g. UGA.16_1) or `district` (display name).
- * Returns { gadmId, districtName } for national or a mapped district,
- * or { error, status } when an explicit district cannot be resolved.
- */
-function resolveGeography(query) {
-  const raw = query.gadm_id ?? query.district ?? query.geography;
-  if (raw == null || raw === "" || raw === "national" || raw === UGANDA_NATIONAL_GADM) {
-    return { gadmId: UGANDA_NATIONAL_GADM, districtName: null };
-  }
-  const gadmId = resolveDistrictGadm(raw);
-  if (!gadmId) {
-    return {
-      error: `Unknown or unmapped district: "${raw}". See GET /api/v1/emissions/districts.`,
-      status: 404,
-    };
-  }
-  return { gadmId, districtName: getDistrictName(gadmId) };
 }
 
 router.get("/emissions/districts", (req, res) => {
@@ -342,37 +317,11 @@ router.get("/emissions/progress", async (req, res) => {
     if (geo.error) return res.status(geo.status).json({ error: geo.error });
     const range = parseRange(req.query, geo.gadmId);
     if (range.error) return res.status(400).json({ error: range.error });
-    const isDistrict = geo.gadmId !== UGANDA_NATIONAL_GADM;
-
-    const series = await getTimeseries(sector, range.since, range.to, geo.gadmId);
-    const progress = progressFromTimeseries(series, sector);
-    const latest = series.length
-      ? [...series].reverse().find((p) => p.value != null) ?? null
-      : null;
-    const target = NDC_TARGETS[sector];
-
-    return res.json({
-      sector,
-      unit: "MtCO2e",
-      label: target.label,
-      condition: target.condition,
-      baseline_year: target.baseline_year,
-      baseline_value: target.baseline,
-      target_year: target.target_year,
-      target_value: target.target,
-      latest_year: latest?.year ?? null,
-      latest_value: latest?.value != null ? +latest.value : null,
-      progress_comparable: !isDistrict && target.progress_comparable !== false && latest?.year === range.to,
-      progress_pct: isDistrict || latest?.year !== range.to ? null : progress?.progress_pct ?? null,
-      status: isDistrict || latest?.year !== range.to ? "unknown" : progress?.status ?? "unknown",
-      progress_method: progress?.progress_method ?? null,
-      bau_2030: target.bau_2030 ?? null,
-      data_source: "Climate TRACE",
-      geography: isDistrict ? "district" : "national",
-      gadm_id: geo.gadmId,
-      district_name: geo.districtName,
-      target_scope: "national",
+    const payload = await getEmissionsProgress(sector, range.since, range.to, {
+      gadmId: geo.gadmId,
+      districtName: geo.districtName,
     });
+    return res.json(payload);
   } catch (err) {
     return sendServerError(req, res, err, "emissions_progress_failed");
   }
