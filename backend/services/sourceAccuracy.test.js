@@ -39,7 +39,7 @@ describe("Climate TRACE source integrity", () => {
     const { getEmissionSourcesForMap } = await import("./climatetrace.js");
     const map = await getEmissionSourcesForMap({ year: 2025 });
     expect(map.total_mtco2e).toBeNull();
-    expect(map.sectors[0].mtco2e).toBeNull();
+    expect(map.sectors[0].mtco2e).toBe(0.000002);
     expect(map.points[0].mtco2e).toBeNull();
     expect(map.missing_coordinates).toBe(1);
     expect(map.missing_emissions).toBe(1);

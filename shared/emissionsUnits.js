@@ -16,7 +16,7 @@ export function roundMtco2e(mt) {
 
 /** Convert Climate TRACE tonnes (co2e_100yr) to MtCO₂e with adaptive precision. */
 export function toMtco2eFromTonnes(tonnes) {
-  if (tonnes == null || Number.isNaN(Number(tonnes))) return null;
+  if (tonnes == null || !Number.isFinite(Number(tonnes))) return null;
   return roundMtco2e(Number(tonnes) / 1_000_000);
 }
 
