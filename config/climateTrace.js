@@ -174,13 +174,21 @@ export async function fetchLocationEmissions(year, gadmId = CLIMATE_TRACE_GADM_U
   for (const s of parsed.data?.sectors?.summaries ?? []) {
     if (s.gas !== CLIMATE_TRACE_GAS) continue;
     if (s.sector == null) continue;
-    if (s.emissionsQuantity == null || bySector[s.sector] === null) bySector[s.sector] = null;
-    else bySector[s.sector] = (bySector[s.sector] ?? 0) + s.emissionsQuantity;
+    const quantity = s.emissionsQuantity;
+    if (quantity == null) continue;
+    if (!Number.isFinite(quantity)) {
+      throw new Error("Climate TRACE sector response has invalid emissions");
+    }
+    bySector[s.sector] = (bySector[s.sector] ?? 0) + quantity;
+  }
+  const totalTonnes = totalSummary?.emissionsQuantity ?? null;
+  if (totalTonnes != null && !Number.isFinite(totalTonnes)) {
+    throw new Error("Climate TRACE emissions response has invalid national total");
   }
   return {
     year,
     gadm_id: gadmId,
-    total_tonnes: totalSummary?.emissionsQuantity ?? null,
+    total_tonnes: totalTonnes,
     by_sector: bySector,
   };
 }
