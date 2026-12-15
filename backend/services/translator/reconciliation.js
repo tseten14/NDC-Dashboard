@@ -50,7 +50,10 @@ export async function getTranslatorReconciliation(year, loadSources = getTransla
     year, gas: CLIMATE_TRACE_GAS, unit: "MtCO2e", boundary_count: mapped.districts.length,
     national_aggregate_mtco2e: nationalTotal,
     ...mapped,
-    difference_mtco2e: mapped.missing_emissions_count ? null : nationalTotal - mapped.mapped_district_rollup_mtco2e,
+    difference_mtco2e:
+      mapped.missing_emissions_count || mapped.unmatched_source_count
+        ? null
+        : nationalTotal - mapped.mapped_district_rollup_mtco2e,
     excluded_missing_coordinates: dataset.coverage.missing_coordinates,
     retrieved_at: dataset.retrieved_at,
     boundary_provenance: BOUNDARY_PROVENANCE,
