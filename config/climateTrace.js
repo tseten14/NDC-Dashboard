@@ -47,7 +47,8 @@ export function climateTraceUrl(path, params = {}) {
 /** How long to wait for Climate TRACE before giving up on a request. */
 const UPSTREAM_TIMEOUT_MS = Number(process.env.CLIMATE_TRACE_TIMEOUT_MS ?? 15_000);
 /** Largest upstream response accepted, as a guard against a runaway payload. */
-const UPSTREAM_MAX_BYTES = 25 * 1024 * 1024;
+export const CLIMATE_TRACE_MAX_BYTES = 25 * 1024 * 1024;
+const UPSTREAM_MAX_BYTES = CLIMATE_TRACE_MAX_BYTES;
 
 /**
  * Fetch from Climate TRACE with a deadline and a size ceiling.
@@ -73,7 +74,31 @@ export async function fetchUpstream(url, label) {
     if (declared > UPSTREAM_MAX_BYTES) {
       throw new Error(`Climate TRACE ${label} response too large`);
     }
-    return await res.json();
+    const reader = typeof res.body?.getReader === "function" ? res.body.getReader() : null;
+    if (!reader) {
+      if (typeof res.json === "function") {
+        return await res.json();
+      }
+      const text = typeof res.text === "function" ? await res.text() : "";
+      if (text.length > UPSTREAM_MAX_BYTES) {
+        throw new Error(`Climate TRACE ${label} response too large`);
+      }
+      return JSON.parse(text);
+    }
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > UPSTREAM_MAX_BYTES) {
+        await reader.cancel();
+        throw new Error(`Climate TRACE ${label} response too large`);
+      }
+      chunks.push(value);
+    }
+    const text = Buffer.concat(chunks).toString("utf8");
+    return JSON.parse(text);
   } catch (err) {
     if (err?.name === "AbortError") {
       throw new Error(`Climate TRACE ${label} timed out after ${UPSTREAM_TIMEOUT_MS}ms`);
@@ -105,6 +130,7 @@ export async function fetchSectorEmissionsForYear(year, sectorSlug, gadmId = CLI
   if (parsed.data?.totals?.summaries?.length && !summary) throw new Error("Climate TRACE returned the wrong gas");
   const tonnes = summary?.emissionsQuantity;
   if (tonnes == null) return null;
+  if (!Number.isFinite(tonnes)) throw new Error("Climate TRACE emissions response has invalid emissions");
   return { year, tonnes, mtco2e: toMtco2e(tonnes), location: parsed.data?.location ?? null };
 }
 
@@ -123,7 +149,7 @@ export async function fetchSubsectorEmissionsForYear(year, subsectorSlug, gadmId
   const tonnes = summary?.emissionsQuantity;
   if (tonnes == null) return null;
   if (!Number.isFinite(tonnes)) throw new Error("Climate TRACE subsector response has invalid emissions");
-  return { year, tonnes, mtco2e: tonnes / 1_000_000, source_url: url };
+  return { year, tonnes, mtco2e: toMtco2e(tonnes), source_url: url };
 }
 
 /**
@@ -148,13 +174,21 @@ export async function fetchLocationEmissions(year, gadmId = CLIMATE_TRACE_GADM_U
   for (const s of parsed.data?.sectors?.summaries ?? []) {
     if (s.gas !== CLIMATE_TRACE_GAS) continue;
     if (s.sector == null) continue;
-    if (s.emissionsQuantity == null || bySector[s.sector] === null) bySector[s.sector] = null;
-    else bySector[s.sector] = (bySector[s.sector] ?? 0) + s.emissionsQuantity;
+    const quantity = s.emissionsQuantity;
+    if (quantity == null) continue;
+    if (!Number.isFinite(quantity)) {
+      throw new Error("Climate TRACE sector response has invalid emissions");
+    }
+    bySector[s.sector] = (bySector[s.sector] ?? 0) + quantity;
+  }
+  const totalTonnes = totalSummary?.emissionsQuantity ?? null;
+  if (totalTonnes != null && !Number.isFinite(totalTonnes)) {
+    throw new Error("Climate TRACE emissions response has invalid national total");
   }
   return {
     year,
     gadm_id: gadmId,
-    total_tonnes: totalSummary?.emissionsQuantity ?? null,
+    total_tonnes: totalTonnes,
     by_sector: bySector,
   };
 }
