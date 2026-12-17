@@ -21,7 +21,7 @@ import {
   getCatalogMitigation,
 } from "../services/indicatorCatalogData.js";
 import { latestInventoryYear } from "../../config/climateTrace.js";
-import { safeParseOrLog } from "../../shared/validate.js";
+import { assertValidPayload } from "../../shared/validate.js";
 import { indicatorPanelResponseSchema } from "../../shared/schemas/indicatorPanel.schema.js";
 import { parseInventoryRange } from "../../shared/queryParams.js";
 import { unDataCommons } from "../services/unDataCommons.js";
@@ -39,24 +39,39 @@ router.get("/indicators/panel", async (req, res) => {
     const { since, to } = range;
     const targets = isMockMode() ? await getIndicatorPanel(since, to) : (await getConnectedIndicatorPanel(since, to)).targets;
     const payload = { since, to, targets, data_source: isMockMode() ? "bundled catalog" : "UNData Commons MCP and sourced national reports" };
-    safeParseOrLog(indicatorPanelResponseSchema, payload, "indicators.panel");
+    assertValidPayload(indicatorPanelResponseSchema, payload, "indicators.panel");
     return res.json(payload);
   } catch (err) {
     return sendServerError(req, res, err, "indicators_panel_failed");
   }
 });
 
-router.get("/data-sources/undata", async (_req, res) => {
-  if (isMockMode()) return res.json({ status: "unavailable", series: [], checkedAt: new Date().toISOString(), data_source: "offline fixture" });
-  const connection = await unDataCommons.getIndicators();
-  res.setHeader("Cache-Control", "private, max-age=60");
-  return res.json(connection);
+router.get("/data-sources/undata", async (req, res) => {
+  try {
+    if (isMockMode()) return res.json({ status: "unavailable", series: [], checkedAt: new Date().toISOString(), data_source: "offline fixture" });
+    const connection = await unDataCommons.getIndicators();
+    res.setHeader("Cache-Control", "private, max-age=60");
+    return res.json(connection);
+  } catch (err) {
+    return sendServerError(req, res, err, "undata_failed");
+  }
 });
+
+function optionalCatalogId(raw, param) {
+  if (raw == null || raw === "") return null;
+  if (typeof raw !== "string") {
+    return { error: `${param} must be a single string`, status: 400 };
+  }
+  return raw;
+}
 
 router.get("/catalog/activities", async (req, res) => {
   try {
-    const { targetId } = req.query;
-    const rows = await getCatalogActivities(targetId || null);
+    const targetId = optionalCatalogId(req.query.targetId, "targetId");
+    if (targetId && typeof targetId === "object") {
+      return res.status(targetId.status).json({ error: targetId.error });
+    }
+    const rows = await getCatalogActivities(targetId);
     return res.json({ activities: rows, data_source: "bundled catalog" });
   } catch (err) {
     return sendServerError(req, res, err, "catalog_activities_failed");
@@ -65,8 +80,15 @@ router.get("/catalog/activities", async (req, res) => {
 
 router.get("/catalog/mitigation-options", async (req, res) => {
   try {
-    const { targetId, sectorId } = req.query;
-    const rows = await getCatalogMitigation(targetId || null, sectorId || null);
+    const targetId = optionalCatalogId(req.query.targetId, "targetId");
+    if (targetId && typeof targetId === "object") {
+      return res.status(targetId.status).json({ error: targetId.error });
+    }
+    const sectorId = optionalCatalogId(req.query.sectorId, "sectorId");
+    if (sectorId && typeof sectorId === "object") {
+      return res.status(sectorId.status).json({ error: sectorId.error });
+    }
+    const rows = await getCatalogMitigation(targetId, sectorId);
     return res.json({ options: rows, data_source: "bundled catalog" });
   } catch (err) {
     return sendServerError(req, res, err, "catalog_mitigation_options_failed");

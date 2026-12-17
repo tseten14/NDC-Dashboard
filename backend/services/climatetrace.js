@@ -160,7 +160,9 @@ function hasCoordinates(source) {
 }
 
 function completeSum(sources) {
-  if (sources.some((source) => source.emissions_tco2e == null)) return null;
+  if (sources.some((source) => source.emissions_tco2e == null || !Number.isFinite(source.emissions_tco2e))) {
+    return null;
+  }
   return sources.reduce((sum, source) => sum + source.emissions_tco2e, 0);
 }
 
@@ -256,8 +258,9 @@ export async function getEmissionSourcesForMap({ gadmId = CLIMATE_TRACE_GADM_UGA
       if (lat == null || lng == null) continue;
       const t = s.emissions_tco2e;
       const sec = s.sector ?? "unknown";
-      if (t == null || bySector[sec] === null) bySector[sec] = null;
-      else bySector[sec] = (bySector[sec] ?? 0) + t;
+      if (t != null && Number.isFinite(t)) {
+        bySector[sec] = (bySector[sec] ?? 0) + t;
+      }
       points.push({
         id: s.id,
         name: s.name,

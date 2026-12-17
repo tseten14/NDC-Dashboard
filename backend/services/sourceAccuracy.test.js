@@ -14,6 +14,12 @@ beforeEach(() => vi.resetModules());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Climate TRACE source integrity", () => {
+  it("rejects non-finite emissions quantities", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => respond([raw(1, Number.POSITIVE_INFINITY)])));
+    const { fetchSources } = await import("../../config/climateTrace.js");
+    await expect(fetchSources({ year: 2025 })).rejects.toThrow(/invalid emissions|schema validation/);
+  });
+
   it.each([{ gas: "co2" }, { year: 2024 }, { country: "KEN" }, { id: null }])("rejects mismatched or unidentified rows: %j", async (invalid) => {
     vi.stubGlobal("fetch", vi.fn(async () => respond([raw(1, 25, invalid)])));
     const { fetchSources } = await import("../../config/climateTrace.js");
@@ -39,7 +45,7 @@ describe("Climate TRACE source integrity", () => {
     const { getEmissionSourcesForMap } = await import("./climatetrace.js");
     const map = await getEmissionSourcesForMap({ year: 2025 });
     expect(map.total_mtco2e).toBeNull();
-    expect(map.sectors[0].mtco2e).toBeNull();
+    expect(map.sectors[0].mtco2e).toBe(0.000002);
     expect(map.points[0].mtco2e).toBeNull();
     expect(map.missing_coordinates).toBe(1);
     expect(map.missing_emissions).toBe(1);

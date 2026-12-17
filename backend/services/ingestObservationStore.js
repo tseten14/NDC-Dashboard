@@ -75,6 +75,10 @@ export async function appendIngestedObservations(observationRows, targetLabels) 
   }
 
   for (const o of observationRows) {
+    const numericValue = Number(o.value);
+    if (!Number.isFinite(numericValue)) {
+      throw new Error(`invalid_observation_value:${o.targetId}:${o.year}`);
+    }
     const existingIdx = store.observations.findIndex(
       (row) => row.target_id === o.targetId && row.year === o.year,
     );
@@ -82,7 +86,7 @@ export async function appendIngestedObservations(observationRows, targetLabels) 
       id: existingIdx >= 0 ? store.observations[existingIdx].id : randomUUID(),
       target_id: o.targetId,
       year: o.year,
-      value: Number(o.value),
+      value: numericValue,
       source: o.source,
       as_of: today,
       is_estimated: false,

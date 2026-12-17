@@ -36,6 +36,20 @@ describe("district rollup", () => {
     expect(() => rollupDistrictSources({ ...dataset([]), coverage: { complete_pagination: false } }, boundaries)).toThrow("incomplete_source_pages");
   });
 
+  it("withholds difference when sources fall outside pinned districts", async () => {
+    const result = rollupDistrictSources(
+      dataset([{ lng: 40, lat: 0.5, mtco2e: 5 }]),
+      boundaries,
+    );
+    expect(result.unmatched_source_count).toBe(1);
+    const diff = await getTranslatorReconciliation(
+      2025,
+      async () => dataset([{ lng: 40, lat: 0.5, mtco2e: 5 }]),
+      async () => ({ total_tonnes: 5_000_000 }),
+    );
+    expect(diff.difference_mtco2e).toBeNull();
+  });
+
   it("compares complete-year mapped records with the national aggregate without claiming equivalence", async () => {
     const data = dataset([{ lng: 32.57, lat: 0.32, mtco2e: 1 }]);
     const result = await getTranslatorReconciliation(2025, async () => data, async () => ({ total_tonnes: 3000000 }));
