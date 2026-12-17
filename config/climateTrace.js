@@ -229,6 +229,9 @@ export async function fetchSources({
       throw new Error("Climate TRACE sources returned a different year, gas, or country");
     }
     if (row.id == null) throw new Error("Climate TRACE source identifier is missing");
+    if (row.emissionsQuantity != null && !Number.isFinite(row.emissionsQuantity)) {
+      throw new Error("Climate TRACE sources response has invalid emissions");
+    }
   }
   const sources = parsed.data.map((s) => ({
     id: s.id ?? null,

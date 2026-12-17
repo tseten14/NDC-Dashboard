@@ -160,7 +160,9 @@ function hasCoordinates(source) {
 }
 
 function completeSum(sources) {
-  if (sources.some((source) => source.emissions_tco2e == null)) return null;
+  if (sources.some((source) => source.emissions_tco2e == null || !Number.isFinite(source.emissions_tco2e))) {
+    return null;
+  }
   return sources.reduce((sum, source) => sum + source.emissions_tco2e, 0);
 }
 
