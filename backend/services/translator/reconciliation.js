@@ -4,7 +4,7 @@
  * Read the owning guide before changing source, unit, authentication, or availability rules.
  */
 import NodeCache from "node-cache";
-import { CLIMATE_TRACE_API_VERSION, CLIMATE_TRACE_GAS, TRACE_RELEASE, fetchLocationEmissions, latestInventoryYear } from "../../../config/climateTrace.js";
+import { CLIMATE_TRACE_API_VERSION, CLIMATE_TRACE_GAS, TRACE_RELEASE, fetchLocationEmissions, latestInventoryYear, toMtco2e } from "../../../config/climateTrace.js";
 import { districts, geometryBounds, pointInGeometry, BOUNDARY_PROVENANCE } from "./geometry.js";
 import { getTranslatorSources, sumValues } from "./climateTrace.js";
 
@@ -24,6 +24,7 @@ export function rollupDistrictSources(dataset, boundaries = orderedDistricts) {
     if (!matches.length) { unmatchedCount++; continue; }
     if (matches.length > 1) multipleBoundaryCount++;
     const district = byId.get(matches[0].feature.properties.shapeID);
+    if (!district) continue;
     district.source_count++;
     if (source.mtco2e == null) district.missing_emissions_count++;
     else district.known_mtco2e += source.mtco2e;
@@ -44,12 +45,15 @@ export async function getTranslatorReconciliation(year, loadSources = getTransla
   const [dataset, national] = await Promise.all([loadSources(year), loadNational(year)]);
   if (national.total_tonnes == null || !Number.isFinite(national.total_tonnes)) throw new Error("national_aggregate_unavailable");
   const mapped = rollupDistrictSources(dataset);
-  const nationalTotal = national.total_tonnes / 1_000_000;
+  const nationalTotal = toMtco2e(national.total_tonnes);
   return {
     year, gas: CLIMATE_TRACE_GAS, unit: "MtCO2e", boundary_count: mapped.districts.length,
     national_aggregate_mtco2e: nationalTotal,
     ...mapped,
-    difference_mtco2e: mapped.missing_emissions_count ? null : nationalTotal - mapped.mapped_district_rollup_mtco2e,
+    difference_mtco2e:
+      mapped.missing_emissions_count || mapped.unmatched_source_count
+        ? null
+        : nationalTotal - mapped.mapped_district_rollup_mtco2e,
     excluded_missing_coordinates: dataset.coverage.missing_coordinates,
     retrieved_at: dataset.retrieved_at,
     boundary_provenance: BOUNDARY_PROVENANCE,

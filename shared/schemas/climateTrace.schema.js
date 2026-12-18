@@ -12,8 +12,8 @@ import { z } from "zod";
 export const climateTraceSummarySchema = z.object({
   sector: z.string().optional(),
   gas: z.string().optional(),
-  emissionsQuantity: z.number().nullable().optional(),
-  percentage: z.number().nullable().optional(),
+  emissionsQuantity: z.number().finite().nullable().optional(),
+  percentage: z.number().finite().nullable().optional(),
 });
 
 export const climateTraceEmissionsResponseSchema = z.object({
@@ -32,10 +32,10 @@ export const climateTraceEmissionsResponseSchema = z.object({
 
 export const climateTraceRankingRowSchema = z.object({
   country: z.string(),
-  emissionsQuantity: z.number().nullable().optional(),
-  rank: z.number().nullable().optional(),
-  emissionsPercentChange: z.number().nullable().optional(),
-  emissionsPerCapita: z.number().nullable().optional(),
+  emissionsQuantity: z.number().finite().nullable().optional(),
+  rank: z.number().finite().nullable().optional(),
+  emissionsPercentChange: z.number().finite().nullable().optional(),
+  emissionsPerCapita: z.number().finite().nullable().optional(),
 });
 
 export const climateTraceRankingsResponseSchema = z.object({
@@ -59,7 +59,7 @@ export const climateTraceSourceSchema = z.object({
     .nullable()
     .optional(),
   gas: z.string().nullable().optional(),
-  emissionsQuantity: z.number().nullable().optional(),
+  emissionsQuantity: z.number().finite().nullable().optional(),
   year: z.union([z.number(), z.string()]).nullable().optional(),
 });
 

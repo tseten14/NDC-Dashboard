@@ -8,8 +8,12 @@ import { getTranslatorSources, TRANSLATOR_YEARS, TRACE_PROVIDER, sumValues } fro
 
 export { geometryAreaKm2, pointInGeometry, validateTranslatorGeometry } from "./translator/geometry.js";
 
+function hasFiniteMtco2e(source) {
+  return source.mtco2e != null && Number.isFinite(source.mtco2e);
+}
+
 export function summarizeSources(sources) {
-  const measured = sources.filter((source) => source.mtco2e != null);
+  const measured = sources.filter(hasFiniteMtco2e);
   const total = sumValues(measured.map((source) => source.mtco2e));
   const grouped = new Map();
   for (const source of sources) {
@@ -21,15 +25,29 @@ export function summarizeSources(sources) {
     total: measured.length || !sources.length ? total : null,
     missing: sources.length - measured.length,
     sectors: [...grouped.entries()].map(([sector, entries]) => {
-      const values = entries.filter((source) => source.mtco2e != null);
+      const values = entries.filter(hasFiniteMtco2e);
       const amount = values.length ? sumValues(values.map((source) => source.mtco2e)) : null;
-      return { sector, mtco2e: amount, source_count: entries.length, missing_emissions_count: entries.length - values.length, share_pct: amount != null && total > 0 ? amount / total * 100 : null };
+      const finiteTotal = total != null && Number.isFinite(total) ? total : null;
+      return {
+        sector,
+        mtco2e: amount,
+        source_count: entries.length,
+        missing_emissions_count: entries.length - values.length,
+        share_pct: amount != null && finiteTotal != null && finiteTotal > 0 ? amount / finiteTotal * 100 : null,
+      };
     }).sort((first, second) => (second.mtco2e ?? -Infinity) - (first.mtco2e ?? -Infinity)),
   };
 }
 
 export async function getPolygonInsights({ geometry, year, sectors, selectionKind = "custom", districtId }, loadSources = getTranslatorSources) {
-  if (!TRANSLATOR_YEARS.includes(year)) return { error: "unsupported_year" };
+  const yearNum =
+    typeof year === "string" && /^\d{4}$/.test(year)
+      ? Number(year)
+      : year;
+  if (typeof yearNum !== "number" || !Number.isInteger(yearNum) || !TRANSLATOR_YEARS.includes(yearNum)) {
+    return { error: "unsupported_year" };
+  }
+  year = yearNum;
   if (!["custom", "district"].includes(selectionKind)) return { error: "invalid_selection_kind" };
   if (sectors !== undefined && (!Array.isArray(sectors) || sectors.length > 50 || sectors.some((sector) => typeof sector !== "string" || !/^[a-z][a-z0-9-]{0,99}$/.test(sector)))) return { error: "invalid_sectors" };
   let validation;
@@ -52,14 +70,19 @@ export async function getPolygonInsights({ geometry, year, sectors, selectionKin
   const sources = filterSources(selected);
   const summary = summarizeSources(sources);
   const yearly = new Map([[year, { dataset: selected, sources }]]);
-  const queue = TRANSLATOR_YEARS.filter((value) => value !== year);
+  const otherYears = TRANSLATOR_YEARS.filter((value) => value !== year);
+  let cursor = 0;
   await Promise.all([0, 1].map(async () => {
-    while (queue.length) {
-      const nextYear = queue.shift();
+    while (true) {
+      const i = cursor++;
+      if (i >= otherYears.length) break;
+      const nextYear = otherYears[i];
       try {
         const dataset = await loadSources(nextYear);
         yearly.set(nextYear, { dataset, sources: filterSources(dataset) });
-      } catch { yearly.set(nextYear, null); }
+      } catch {
+        yearly.set(nextYear, null);
+      }
     }
   }));
   const trend = TRANSLATOR_YEARS.map((value) => {
