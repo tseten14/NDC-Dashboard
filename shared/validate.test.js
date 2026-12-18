@@ -15,4 +15,11 @@ describe("assertValidPayload", () => {
     );
     expect(safeParseOrLog(schema, { n: "x" }, "test.outbound").ok).toBe(false);
   });
+
+  it("rejects non-finite numbers when the schema requires finite values", () => {
+    const finiteSchema = z.object({ n: z.number().finite() });
+    expect(() => assertValidPayload(finiteSchema, { n: Number.NaN }, "test.finite")).toThrow(
+      "Invalid test.finite payload",
+    );
+  });
 });

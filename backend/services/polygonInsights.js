@@ -8,8 +8,12 @@ import { getTranslatorSources, TRANSLATOR_YEARS, TRACE_PROVIDER, sumValues } fro
 
 export { geometryAreaKm2, pointInGeometry, validateTranslatorGeometry } from "./translator/geometry.js";
 
+function hasFiniteMtco2e(source) {
+  return source.mtco2e != null && Number.isFinite(source.mtco2e);
+}
+
 export function summarizeSources(sources) {
-  const measured = sources.filter((source) => source.mtco2e != null);
+  const measured = sources.filter(hasFiniteMtco2e);
   const total = sumValues(measured.map((source) => source.mtco2e));
   const grouped = new Map();
   for (const source of sources) {
@@ -21,9 +25,16 @@ export function summarizeSources(sources) {
     total: measured.length || !sources.length ? total : null,
     missing: sources.length - measured.length,
     sectors: [...grouped.entries()].map(([sector, entries]) => {
-      const values = entries.filter((source) => source.mtco2e != null);
+      const values = entries.filter(hasFiniteMtco2e);
       const amount = values.length ? sumValues(values.map((source) => source.mtco2e)) : null;
-      return { sector, mtco2e: amount, source_count: entries.length, missing_emissions_count: entries.length - values.length, share_pct: amount != null && total > 0 ? amount / total * 100 : null };
+      const finiteTotal = total != null && Number.isFinite(total) ? total : null;
+      return {
+        sector,
+        mtco2e: amount,
+        source_count: entries.length,
+        missing_emissions_count: entries.length - values.length,
+        share_pct: amount != null && finiteTotal != null && finiteTotal > 0 ? amount / finiteTotal * 100 : null,
+      };
     }).sort((first, second) => (second.mtco2e ?? -Infinity) - (first.mtco2e ?? -Infinity)),
   };
 }

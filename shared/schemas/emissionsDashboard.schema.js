@@ -9,10 +9,12 @@
 import { z } from "zod";
 
 const sectorStatusSchema = z.enum(["on_track", "at_risk", "mixed", "off_track", "unknown"]);
+const finiteNullable = z.number().finite().nullable();
+const finiteYear = z.number().finite();
 
 export const timeseriesPointSchema = z.object({
-  year: z.number(),
-  value: z.number().nullable(),
+  year: finiteYear,
+  value: finiteNullable,
 });
 
 export const progressResponseSchema = z.object({
@@ -21,58 +23,58 @@ export const progressResponseSchema = z.object({
   unit: z.string().optional(),
   label: z.string().optional(),
   condition: z.string().optional(),
-  baseline_year: z.number(),
-  baseline_value: z.number().nullable(),
-  target_year: z.number(),
-  target_value: z.number().nullable(),
-  latest_year: z.number().nullable(),
-  latest_value: z.number().nullable(),
-  progress_pct: z.number().nullable(),
+  baseline_year: finiteYear,
+  baseline_value: finiteNullable,
+  target_year: finiteYear,
+  target_value: finiteNullable,
+  latest_year: finiteNullable,
+  latest_value: finiteNullable,
+  progress_pct: finiteNullable,
   status: sectorStatusSchema,
   data_source: z.string().optional(),
   methodology: z.string().optional(),
   scope_note: z.string().nullable().optional(),
-  trace_yoy_pct: z.number().nullable().optional(),
-  baseline_vs_trace_delta_mt: z.number().nullable().optional(),
+  trace_yoy_pct: finiteNullable.optional(),
+  baseline_vs_trace_delta_mt: finiteNullable.optional(),
   missing_slugs: z.array(z.string()).optional(),
 });
 
 export const sectorSummarySchema = z.object({
-  latest_year: z.number().nullable(),
-  latest_value: z.number().nullable(),
+  latest_year: finiteNullable,
+  latest_value: finiteNullable,
   status: sectorStatusSchema,
-  progress_pct: z.number().nullable(),
+  progress_pct: finiteNullable,
 });
 
 export const reconciliationSchema = z.object({
-  reference_year: z.number(),
-  country_total_mt: z.number().nullable(),
-  sector_sum_mt: z.number().nullable(),
-  ui_sector_sum_mt: z.number().nullable(),
-  delta_mt: z.number().nullable(),
+  reference_year: finiteYear,
+  country_total_mt: finiteNullable,
+  sector_sum_mt: finiteNullable,
+  ui_sector_sum_mt: finiteNullable,
+  delta_mt: finiteNullable,
   unmapped_slugs: z.array(z.string()).optional(),
   missing_slugs: z.array(z.string()).optional(),
-  slug_breakdown: z.record(z.number().nullable()).optional(),
+  slug_breakdown: z.record(finiteNullable).optional(),
   note: z.string().optional(),
 });
 
 export const emissionsDashboardSchema = z.object({
-  since: z.number(),
-  to: z.number(),
-  inventory_year: z.number(),
+  since: finiteYear,
+  to: finiteYear,
+  inventory_year: finiteYear,
   gas: z.string().optional(),
   geography: z.enum(["national", "district"]).optional(),
   gadm_id: z.string().optional(),
   district_name: z.string().nullable().optional(),
   target_scope: z.enum(["national", "district"]).optional(),
-  on_track: z.number(),
-  off_track: z.number(),
-  mixed: z.number(),
-  impl_gaps: z.number().nullable().optional(),
-  mrv_gaps: z.number().nullable().optional(),
-  global_rank: z.number().nullable(),
-  total_co2e_mtco2e: z.number().nullable(),
-  yoy_change_mtco2e: z.number().nullable(),
+  on_track: finiteYear,
+  off_track: finiteYear,
+  mixed: finiteYear,
+  impl_gaps: finiteNullable.optional(),
+  mrv_gaps: finiteNullable.optional(),
+  global_rank: finiteNullable,
+  total_co2e_mtco2e: finiteNullable,
+  yoy_change_mtco2e: finiteNullable,
   data_stale: z.boolean(),
   from_cache: z.boolean(),
   data_source: z.string(),

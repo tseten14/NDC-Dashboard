@@ -81,6 +81,9 @@ describe("Translator aggregation", () => {
     expect(result.sectors.find((entry) => entry.sector === "waste").mtco2e).toBeNull();
     expect(summarizeSources([{ ...insidePoint, mtco2e: null }]).total).toBeNull();
     expect(summarizeSources([]).total).toBe(0);
+    const poisoned = summarizeSources([{ ...insidePoint, mtco2e: Number.NaN }]);
+    expect(poisoned.total).toBeNull();
+    expect(poisoned.missing).toBe(1);
   });
   it("uses the same polygon for every trend and sums sector totals", async () => {
     const load = vi.fn(async (year) => dataset(year, [insidePoint, { ...insidePoint, id: 2, sector: "waste", mtco2e: 0.123456789 }, { ...insidePoint, id: 3, lng: 30 }]));

@@ -51,6 +51,7 @@ describe("Climate TRACE source integrity", () => {
     expect(map.missing_emissions).toBe(1);
   });
 
+
   it("never interprets a signed coverage difference as a confidence score", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url) => respond(new URL(url).pathname.endsWith("/emissions")
       ? { totals: { summaries: [{ gas: "co2e_100yr", emissionsQuantity: -1000 }] }, sectors: { summaries: [{ sector: "forestry-and-land-use", gas: "co2e_100yr", emissionsQuantity: -1000 }] } }
