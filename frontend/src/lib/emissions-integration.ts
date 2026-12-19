@@ -252,7 +252,7 @@ export function buildLiveObservedDataSet(
     const paths = referencePathsForYear(year, baselineYear, baselineValue, targetYear, targetValue, bau2030);
     return {
       year,
-      value: value == null || Number.isNaN(value) ? null : roundMtco2e(value),
+      value: value == null || !Number.isFinite(value) ? null : roundMtco2e(value),
       target: paths.target,
       ...(paths.bauPath != null ? { bauPath: paths.bauPath } : {}),
     };
@@ -353,7 +353,7 @@ export function buildIndicatorPanelObservedDataSet(target: NDCTarget, entry: Ind
   const historicalData: ObservedDataPoint[] = entry.timeseries.map(({ year, value }) => ({
     year,
     value:
-      value == null || Number.isNaN(value)
+      value == null || !Number.isFinite(value)
         ? null
         : roundMtco2e(value),
     target: Math.round(linearTargetValue(year, by, bv, ty, tv) * 100) / 100,

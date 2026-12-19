@@ -18,7 +18,7 @@ import {
   isIndicatorPanelTarget,
 } from "../lib/emissions-integration";
 import { ndcTargets } from "../data/uganda-ndc-data";
-import { emissionsChartDisplay, roundMtco2e } from "../lib/emissions-units";
+import { emissionsChartDisplay, roundMtco2e, toMtco2eFromTonnes } from "../lib/emissions-units";
 import { toMtco2e } from "../../../config/climateTrace.js";
 
 // ── Cache-key uniqueness ──────────────────────────────────────────────────────
@@ -162,6 +162,11 @@ describe("District emissions display precision", () => {
   it("does not round small district AFOLU totals to zero", () => {
     expect(toMtco2e(61.036)).toBeGreaterThan(0);
     expect(roundMtco2e(0.000061)).toBe(0.000061);
+  });
+
+  it("rejects non-finite MtCO2e values", () => {
+    expect(roundMtco2e(Number.POSITIVE_INFINITY)).toBeNull();
+    expect(toMtco2eFromTonnes(Number.POSITIVE_INFINITY)).toBeNull();
   });
 
   it("switches chart units to tCO2e when district totals are below 0.01 Mt", () => {

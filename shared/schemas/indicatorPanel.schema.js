@@ -7,12 +7,15 @@
  */
 import { z } from "zod";
 
+const finiteNullable = z.number().finite().nullable();
+const finiteYear = z.number().finite();
+
 export const indicatorPanelMetaSchema = z.object({
   targetId: z.string(),
-  baselineYear: z.number(),
-  baselineValue: z.number().nullable(),
-  targetYear: z.number(),
-  targetValue: z.number().nullable(),
+  baselineYear: finiteYear,
+  baselineValue: finiteNullable,
+  targetYear: finiteYear,
+  targetValue: finiteNullable,
   unit: z.string(),
   dataProviders: z.array(z.string()),
   sourceType: z.string(),
@@ -30,15 +33,15 @@ export const indicatorPanelEntrySchema = z.object({
   meta: indicatorPanelMetaSchema,
   timeseries: z.array(
     z.object({
-      year: z.number(),
-      value: z.number().nullable(),
+      year: finiteYear,
+      value: finiteNullable,
     }),
   ),
 });
 
 export const indicatorPanelResponseSchema = z.object({
-  since: z.number(),
-  to: z.number(),
+  since: finiteYear,
+  to: finiteYear,
   targets: z.record(indicatorPanelEntrySchema),
   data_source: z.string(),
 });

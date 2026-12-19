@@ -4,7 +4,7 @@
  * so they are not rounded to zero (e.g. 61 t → 0.000061 Mt, not 0).
  */
 export function roundMtco2e(mt) {
-  if (mt == null || Number.isNaN(Number(mt))) return null;
+  if (mt == null || !Number.isFinite(Number(mt))) return null;
   const n = Number(mt);
   if (n === 0) return 0;
   const abs = Math.abs(n);
@@ -16,7 +16,7 @@ export function roundMtco2e(mt) {
 
 /** Convert Climate TRACE tonnes (co2e_100yr) to MtCO₂e with adaptive precision. */
 export function toMtco2eFromTonnes(tonnes) {
-  if (tonnes == null || Number.isNaN(Number(tonnes))) return null;
+  if (tonnes == null || !Number.isFinite(Number(tonnes))) return null;
   return roundMtco2e(Number(tonnes) / 1_000_000);
 }
 
